@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Department {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  type        String
+  slaHours    Int      @default(24)
+  isActive    Boolean  @default(true)
+  tickets     Ticket[]
+  users       User[]
+}
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  passwordHash    String
+  role            String   @default("USER")
+  fullName        String?  @map("full_name")
+  defaultDeptId   String?  @map("default_dept_id")
+  defaultDept     Department? @relation(fields: [defaultDeptId], references: [id])
+  isBlocked       Boolean  @default(false)  @map("is_blocked")
+  createdTickets  Ticket[]  @relation("CreatedBy")
+  assignedTickets Ticket[]  @relation("AssignedTo")
+  auditLogs       AuditLog[]
+  messages        TicketMessage[]
+  invoices        Invoice[]
+}
+
+model Ticket {
+  id                  Int       @id @default(autoincrement())
+  ticketKey           String    @unique @default(cuid()) @map("ticket_key")
+  title               String
+  description         String
+  status              String    @default("OPEN")
+  priority            String    @default("MEDIUM")
+  createdById         String    @map("created_by")
+  createdBy           User      @relation("CreatedBy", fields: [createdById], references: [id])
+  assignedDeptId      String?   @map("assigned_dept_id")
+  assignedDept        Department? @relation(fields: [assignedDeptId], references: [id])
+  assignedToUserId    String?   @map("assigned_to_user_id")
+  assignedToUser      User?     @relation("AssignedTo", fields: [assignedToUserId], references: [id])
+  departmentChosenByUser String? @map("dept_chosen_by_user")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  completedAt         DateTime? @map("completed_at")
+  otAssetTag          String?   @map("ot_asset_tag")
+  attachments         Attachment[]
+  auditLogs           AuditLog[]
+  messages            TicketMessage[]
+}
+
+model TicketMessage {
+  id          String   @id @default(cuid())
+  ticketId    Int      @map("ticket_id")
+  ticket      Ticket   @relation(fields: [ticketId], references: [id])
+  senderId    String   @map("sender_id")
+  sender      User     @relation(fields: [senderId], references: [id])
+  body        String
+  attachments String?  @map("attachments") // JSON array of file paths
+  isInternal  Boolean  @default(false)      @map("is_internal")
+  createdAt   DateTime @default(now()) @map("created_at")
+}
+
+model Attachment {
+  id          String   @id @default(cuid())
+  ticketId    Int      @map("ticket_id")
+  ticket      Ticket   @relation(fields: [ticketId], references: [id])
+  fileName    String   @map("file_name")
+  s3Path      String   @map("s3_path")
+  uploadedBy  String   @map("uploaded_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+}
+
+model AuditLog {
+  id          Int       @id @default(autoincrement())
+  ticketId    Int       @map("ticket_id")
+  ticket      Ticket    @relation(fields: [ticketId], references: [id])
+  action      String
+  oldValue    String?   @map("old_value")
+  newValue    String?   @map("new_value")
+  performedBy String    @map("performed_by")
+  user        User      @relation(fields: [performedBy], references: [id])
+  timestamp   DateTime  @default(now())
+}
+
+model Invoice {
+  id            String    @id @default(cuid())
+  invoiceNumber String    @unique @map("invoice_number")
+  amount        Float
+  status        String    @default("PENDING") // PENDING, PAID, OVERDUE
+  dueDate       DateTime  @map("due_date")
+  clientId      String    @map("client_id")
+  client        User      @relation(fields: [clientId], references: [id])
+  payments      Payment[]
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+}
+
+model Payment {
+  id          String    @id @default(cuid())
+  invoiceId   String    @map("invoice_id")
+  invoice     Invoice   @relation(fields: [invoiceId], references: [id])
+  amount      Float
+  method      String    // CASH, BANK_TRANSFER, CCP, BARIDIMOB
+  proofImage  String?   @map("proof_image")
+  paidAt      DateTime? @map("paid_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+}

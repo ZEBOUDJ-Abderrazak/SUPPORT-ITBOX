@@ -1,0 +1,119 @@
+============================================================
+  IT/OT TICKETING PLATFORM - HOW TO RUN
+============================================================
+
+REQUIREMENTS (install once if not already done)
+-------------------------------------------------
+- Node.js v18+        https://nodejs.org
+- Docker Desktop      https://www.docker.com/products/docker-desktop
+- Git                 https://git-scm.com (optional)
+
+
+============================================================
+  STEP 1 — START DOCKER SERVICES (Database + MinIO)
+============================================================
+
+Open a terminal in the project root:
+  cd "C:\Users\user\Desktop\gestion tiket\it-ot-ticketing"
+
+Run:
+  docker-compose up -d
+
+This starts:
+  - PostgreSQL  -> localhost:5432
+  - MinIO       -> localhost:9000  (console: localhost:9001)
+
+Wait ~10 seconds for the containers to be healthy before continuing.
+
+
+============================================================
+  STEP 2 — SET UP THE BACKEND (first time only)
+============================================================
+
+Open a terminal and run:
+
+  cd "C:\Users\user\Desktop\gestion tiket\it-ot-ticketing\backend"
+  npm install
+  npx prisma migrate dev --name init
+  npx prisma db seed
+
+NOTE: The backend uses these env variables (already set in backend\.env):
+  PORT=5000
+  DATABASE_URL="file:./dev.db"   <- uses SQLite locally (no Postgres needed for dev)
+  JWT_SECRET="super_secret_key_change_me"
+
+
+============================================================
+  STEP 3 — SET UP THE FRONTEND (first time only)
+============================================================
+
+Open another terminal and run:
+
+  cd "C:\Users\user\Desktop\gestion tiket\it-ot-ticketing\frontend"
+  npm install
+
+NOTE: Frontend env (frontend\.env):
+  VITE_API_URL=http://localhost:5000/api
+  VITE_WS_URL=http://localhost:5000
+
+
+============================================================
+  STEP 4 — RUN THE PROJECT
+============================================================
+
+OPTION A — Use the PowerShell script (opens 2 separate windows):
+  Right-click start.ps1 -> "Run with PowerShell"
+  OR from terminal:
+    powershell -ExecutionPolicy Bypass -File start.ps1
+
+OPTION B — Manual (run each in its own terminal):
+
+  Terminal 1 - Backend:
+    cd "C:\Users\user\Desktop\gestion tiket\it-ot-ticketing\backend"
+    npm run dev
+
+  Terminal 2 - Frontend:
+    cd "C:\Users\user\Desktop\gestion tiket\it-ot-ticketing\frontend"
+    npm run dev
+
+
+============================================================
+  STEP 5 — OPEN IN BROWSER
+============================================================
+
+  Frontend (App)  -> http://localhost:5173
+  Backend (API)   -> http://localhost:5000
+  MinIO Console   -> http://localhost:9001
+                     user: minioadmin / pass: minioadmin
+
+
+============================================================
+  STOP THE PROJECT
+============================================================
+
+  Press Ctrl+C in each terminal to stop backend and frontend.
+  To stop Docker:
+    docker-compose down
+
+
+============================================================
+  TROUBLESHOOTING
+============================================================
+
+Problem: "Cannot find module" errors in backend
+  Solution: Run  npm install  inside the backend folder
+
+Problem: Prisma migration errors
+  Solution: Delete backend\prisma\dev.db and re-run:
+    npx prisma migrate dev --name init
+
+Problem: Port already in use
+  Solution: Kill the process using the port or change PORT in backend\.env
+    and VITE_API_URL in frontend\.env accordingly
+
+Problem: Docker containers not starting
+  Solution: Make sure Docker Desktop is running, then:
+    docker-compose down
+    docker-compose up -d
+
+============================================================
