@@ -1,0 +1,1990 @@
+{
+  "schemaVersion": "2.0",
+  "backupId": "bkp-1797023435261-092406",
+  "appVersion": "1.0.0",
+  "createdAt": "2026-12-11T21:10:35.261Z",
+  "createdBy": "admin@example.com",
+  "datasets": {
+    "users": [
+      {
+        "id": "user-super-admin",
+        "email": "superadmin@itbox.pro",
+        "role": "SUPER_ADMIN",
+        "fullName": "Alex Morgan",
+        "jobTitle": "Chief Technology Officer & Super Admin",
+        "phone": "+213 23 85 00 00",
+        "defaultDeptId": "dept-general",
+        "departmentId": "dept-general",
+        "supportGroups": [
+          "Executive Operations",
+          "Architecture Board"
+        ],
+        "skills": [
+          "Architecture",
+          "Disaster Recovery",
+          "Security",
+          "Enterprise Governance"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 50,
+        "assignedOpenCount": 4,
+        "resolvedTodayCount": 15,
+        "avgResolutionTimeHours": 1.5,
+        "slaCompliance": 100,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-admin-1",
+        "email": "admin@example.com",
+        "role": "ADMIN",
+        "fullName": "Sarah Chen",
+        "jobTitle": "IT Operations Administrator",
+        "phone": "+213 23 85 00 01",
+        "defaultDeptId": "dept-general",
+        "departmentId": "dept-general",
+        "supportGroups": [
+          "Helpdesk L1",
+          "Management / Escalation"
+        ],
+        "skills": [
+          "ITSM Administration",
+          "User Management",
+          "Escalations"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 78,
+        "assignedOpenCount": 12,
+        "resolvedTodayCount": 32,
+        "avgResolutionTimeHours": 3.2,
+        "slaCompliance": 98,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-finance-1",
+        "email": "finance@itbox.pro",
+        "role": "FINANCE",
+        "fullName": "Nadia Benali",
+        "jobTitle": "Chief Financial Officer & Billing Lead",
+        "phone": "+213 21 24 55 90",
+        "defaultDeptId": null,
+        "departmentId": null,
+        "supportGroups": [
+          "Finance & Accounting"
+        ],
+        "skills": [
+          "Billing",
+          "Invoicing",
+          "Contract Analytics",
+          "Financial Audit"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 45,
+        "assignedOpenCount": 0,
+        "resolvedTodayCount": 10,
+        "avgResolutionTimeHours": 2,
+        "slaCompliance": 99,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-mgr-network",
+        "email": "manager@itbox.pro",
+        "role": "DEPT_MANAGER",
+        "fullName": "Tarek Meziane",
+        "jobTitle": "Network Engineering Department Manager",
+        "phone": "+213 550 11 22 33",
+        "defaultDeptId": "dept-network",
+        "departmentId": "dept-network",
+        "supportGroups": [
+          "Network Operations (NOC)"
+        ],
+        "skills": [
+          "Network Architecture",
+          "Team Leadership",
+          "SLA Management"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 65,
+        "assignedOpenCount": 7,
+        "resolvedTodayCount": 16,
+        "avgResolutionTimeHours": 3,
+        "slaCompliance": 97,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-mgr-cyber",
+        "email": "manager-cyber@itbox.pro",
+        "role": "DEPT_MANAGER",
+        "fullName": "Rachid Hadj",
+        "jobTitle": "Cybersecurity SOC Manager",
+        "phone": "+213 550 11 22 44",
+        "defaultDeptId": "dept-cybersec",
+        "departmentId": "dept-cybersec",
+        "supportGroups": [
+          "Cybersecurity / SOC"
+        ],
+        "skills": [
+          "SOC Leadership",
+          "Incident Response",
+          "Threat Hunting"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 60,
+        "assignedOpenCount": 5,
+        "resolvedTodayCount": 14,
+        "avgResolutionTimeHours": 2.8,
+        "slaCompliance": 98,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-agent-l3",
+        "email": "agent-l3@itbox.pro",
+        "role": "AGENT_L3",
+        "agentLevel": 3,
+        "fullName": "Karim Ziani",
+        "jobTitle": "Principal Systems & Escalation Architect (Tier 3)",
+        "phone": "+213 550 77 88 99",
+        "defaultDeptId": "dept-network",
+        "departmentId": "dept-network",
+        "supportGroups": [
+          "Architecture & Tier 3 Escalation",
+          "Network Operations (NOC)"
+        ],
+        "skills": [
+          "BGP Core",
+          "Disaster Recovery",
+          "Root Cause Analysis",
+          "HA Failover"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 55,
+        "assignedOpenCount": 2,
+        "resolvedTodayCount": 18,
+        "avgResolutionTimeHours": 2.1,
+        "slaCompliance": 100,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-agent-l2",
+        "email": "agent-l2@itbox.pro",
+        "role": "AGENT_L2",
+        "agentLevel": 2,
+        "isClientFidelity": true,
+        "fidelityOrgId": "org-1",
+        "fidelityRating": 98,
+        "fullName": "James Wilson",
+        "jobTitle": "Lead Senior Network Engineer (Tier 2)",
+        "phone": "+213 550 55 55 66",
+        "defaultDeptId": "dept-network",
+        "departmentId": "dept-network",
+        "supportGroups": [
+          "Network Operations (NOC)"
+        ],
+        "skills": [
+          "Cisco Catalyst",
+          "BGP/OSPF",
+          "FortiGate",
+          "Wi-Fi 6"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 70,
+        "assignedOpenCount": 6,
+        "resolvedTodayCount": 21,
+        "avgResolutionTimeHours": 3.5,
+        "slaCompliance": 99,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-cyber-l2",
+        "email": "cyber-l2@itbox.pro",
+        "role": "AGENT_L2",
+        "agentLevel": 2,
+        "fullName": "Amine Zerrouki",
+        "jobTitle": "Senior Cybersecurity & SOC Engineer (Tier 2)",
+        "phone": "+213 550 44 33 22",
+        "defaultDeptId": "dept-cybersec",
+        "departmentId": "dept-cybersec",
+        "supportGroups": [
+          "Cybersecurity / SOC"
+        ],
+        "skills": [
+          "SIEM / SOAR",
+          "Incident Response",
+          "Threat Hunting",
+          "Firewall IPS"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 65,
+        "assignedOpenCount": 4,
+        "resolvedTodayCount": 19,
+        "avgResolutionTimeHours": 2.9,
+        "slaCompliance": 99,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-cyber-l1",
+        "email": "cyber-l1@itbox.pro",
+        "role": "AGENT_L1",
+        "agentLevel": 1,
+        "fullName": "Yassine Brahimi",
+        "jobTitle": "Junior SOC Threat Analyst (Tier 1)",
+        "phone": "+213 550 33 22 11",
+        "defaultDeptId": "dept-cybersec",
+        "departmentId": "dept-cybersec",
+        "supportGroups": [
+          "Cybersecurity / SOC"
+        ],
+        "skills": [
+          "Alert Triage",
+          "Log Inspection",
+          "Phishing Analysis"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 40,
+        "assignedOpenCount": 2,
+        "resolvedTodayCount": 12,
+        "avgResolutionTimeHours": 4.8,
+        "slaCompliance": 95,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-agent-1",
+        "email": "agent@example.com",
+        "role": "AGENT_L2",
+        "agentLevel": 2,
+        "fullName": "Sarah Connor",
+        "jobTitle": "Senior Support Engineer (L2 Lead)",
+        "phone": "+213 550 99 11 22",
+        "defaultDeptId": "dept-ot-sec",
+        "departmentId": "dept-ot-sec",
+        "supportGroups": [
+          "Technical Support L2",
+          "Infrastructure & Virtualization"
+        ],
+        "skills": [
+          "Linux",
+          "Windows Server",
+          "VPN",
+          "Active Directory"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 62,
+        "assignedOpenCount": 8,
+        "resolvedTodayCount": 24,
+        "avgResolutionTimeHours": 4.1,
+        "slaCompliance": 96,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-agent-l1",
+        "email": "agent-l1@itbox.pro",
+        "role": "AGENT_L1",
+        "agentLevel": 1,
+        "fullName": "David Kim",
+        "jobTitle": "Junior Network Analyst (Tier 1)",
+        "phone": "+213 550 66 44 55",
+        "defaultDeptId": "dept-network",
+        "departmentId": "dept-network",
+        "supportGroups": [
+          "Helpdesk L1"
+        ],
+        "skills": [
+          "Helpdesk Triage",
+          "Basic Routing",
+          "Cable Testing"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 35,
+        "assignedOpenCount": 3,
+        "resolvedTodayCount": 14,
+        "avgResolutionTimeHours": 6.3,
+        "slaCompliance": 92,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-tech-1",
+        "email": "tech@example.com",
+        "role": "FIELD_TECH",
+        "fullName": "Farid Mansouri",
+        "jobTitle": "Lead Field Service Technician",
+        "phone": "+213 661 22 33 44",
+        "defaultDeptId": "dept-fieldtech",
+        "departmentId": "dept-fieldtech",
+        "supportGroups": [
+          "Field Service & Hardware"
+        ],
+        "skills": [
+          "Fiber Splicing",
+          "Rack Installation",
+          "Electrical / UPS"
+        ],
+        "availability": "BUSY",
+        "workloadPercentage": 80,
+        "assignedOpenCount": 5,
+        "resolvedTodayCount": 12,
+        "avgResolutionTimeHours": 4.8,
+        "slaCompliance": 93,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-client-1",
+        "email": "client@example.com",
+        "role": "CLIENT_ADMIN",
+        "fullName": "Karim Bouzid",
+        "jobTitle": "Logistics Director & IT Coordinator",
+        "phone": "+213 550 12 34 56",
+        "organizationId": "org-1",
+        "defaultDeptId": null,
+        "departmentId": null,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-client-user-1",
+        "email": "client-user@itbox.pro",
+        "role": "CLIENT_USER",
+        "fullName": "Amine Slimani",
+        "jobTitle": "Warehouse Supervisor",
+        "phone": "+213 550 12 34 88",
+        "organizationId": "org-1",
+        "defaultDeptId": null,
+        "departmentId": null,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-client-2",
+        "email": "client2@example.com",
+        "role": "CLIENT_ADMIN",
+        "fullName": "Dr. Amina Mansouri",
+        "jobTitle": "Medical Director",
+        "phone": "+213 41 33 22 11",
+        "organizationId": "org-2",
+        "defaultDeptId": null,
+        "departmentId": null,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-telephony-1",
+        "email": "telephony@itbox.pro",
+        "role": "TELEPHONY_OPERATOR",
+        "fullName": "Yasmine Larbi",
+        "jobTitle": "Call Center & Dispatch Operator",
+        "phone": "+213 21 00 11 22",
+        "defaultDeptId": "dept-general",
+        "departmentId": "dept-general",
+        "supportGroups": [
+          "Telephony / Helpdesk Dispatch"
+        ],
+        "skills": [
+          "Call Routing",
+          "Incident Intake",
+          "Priority Triaging"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 50,
+        "assignedOpenCount": 2,
+        "resolvedTodayCount": 28,
+        "avgResolutionTimeHours": 1.2,
+        "slaCompliance": 99,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-auditor-1",
+        "email": "auditor@itbox.pro",
+        "role": "AUDITOR",
+        "fullName": "Brahim Khelif",
+        "jobTitle": "Independent Compliance Auditor (ISO 27001)",
+        "phone": "+213 21 99 88 77",
+        "defaultDeptId": null,
+        "departmentId": null,
+        "supportGroups": [
+          "Compliance & Audit"
+        ],
+        "skills": [
+          "Compliance Auditing",
+          "Log Inspection",
+          "Forensics"
+        ],
+        "availability": "ONLINE",
+        "workloadPercentage": 20,
+        "assignedOpenCount": 0,
+        "resolvedTodayCount": 0,
+        "avgResolutionTimeHours": 0,
+        "slaCompliance": 100,
+        "isActive": true,
+        "isBlocked": false
+      },
+      {
+        "id": "user-api-service",
+        "email": "api-service@itbox.pro",
+        "role": "API_SERVICE",
+        "fullName": "Machine Service Token (Prometheus/Zabbix Gateway)",
+        "phone": "+213 00 00 00 00",
+        "defaultDeptId": null,
+        "departmentId": null,
+        "skills": [
+          "Telemetry",
+          "Webhook Integration"
+        ],
+        "isActive": true,
+        "isBlocked": false
+      }
+    ],
+    "departments": [
+      {
+        "id": "dept-network",
+        "name": "Network Engineering & Telecom",
+        "type": "IT",
+        "slaHours": 4,
+        "isActive": true
+      },
+      {
+        "id": "dept-cybersec",
+        "name": "Cybersecurity & DMZ Infrastructure",
+        "type": "IT",
+        "slaHours": 2,
+        "isActive": true
+      },
+      {
+        "id": "dept-fieldtech",
+        "name": "Field Service & Hardware Maintenance",
+        "type": "IT",
+        "slaHours": 8,
+        "isActive": true
+      },
+      {
+        "id": "dept-ot-sec",
+        "name": "Industrial OT & SCADA Automation",
+        "type": "OT",
+        "slaHours": 4,
+        "isActive": true
+      },
+      {
+        "id": "dept-general",
+        "name": "General Helpdesk & Tier 1 Support",
+        "type": "IT",
+        "slaHours": 12,
+        "isActive": true
+      }
+    ],
+    "tickets": [
+      {
+        "id": 1,
+        "ticketKey": "TKT-2026-0001",
+        "title": "SCADA PLC Communication Register Timeout on Assembly Line 2",
+        "description": "<p>Intermittent Modbus TCP/IP register polling dropouts occurring between primary PLC node and SCADA terminal. Asset tag: ITB-FW-001. Requires on-site verification.</p>",
+        "status": "IN_PROGRESS",
+        "priority": "HIGH",
+        "slaStatus": "APPROACHING_DEADLINE",
+        "createdById": "user-client-1",
+        "requesterName": "Karim Bouzid",
+        "requesterEmail": "k.bouzid@atlas-logistics.dz",
+        "organizationId": "org-1",
+        "organizationName": "SARL Atlas Logistics & Cold Chain",
+        "assetId": "asset-1",
+        "category": "Industrial OT & SCADA",
+        "assignedDeptId": "dept-ot-sec",
+        "supportGroupId": "grp-3",
+        "supportGroupName": "Infrastructure & Virtualization",
+        "assignedToUserId": "user-agent-1",
+        "createdAt": "2026-12-11T18:10:28.805Z",
+        "slaDeadline": "2026-12-11T22:10:28.805Z",
+        "dueDate": "2026-12-11T23:10:28.805Z",
+        "completedAt": null,
+        "firstResponseTimeMinutes": 14,
+        "otAssetTag": "ITB-FW-001",
+        "workLogs": [
+          {
+            "id": "wl-1",
+            "ticketId": 1,
+            "loggedBy": "user-agent-1",
+            "loggedByName": "Sarah Connor",
+            "hours": 2,
+            "note": "Inspected network capture on port 502; scheduled field tech inspection.",
+            "loggedAt": "2026-12-11T20:10:28.805Z"
+          }
+        ],
+        "assignedDept": {
+          "id": "dept-ot-sec",
+          "name": "Industrial OT & SCADA Automation",
+          "type": "OT",
+          "slaHours": 4,
+          "isActive": true
+        },
+        "assignedAgent": {
+          "id": "user-agent-1",
+          "fullName": "Sarah Connor",
+          "email": "agent@example.com",
+          "role": "AGENT_L2",
+          "jobTitle": "Senior Support Engineer (L2 Lead)",
+          "agentLevel": 2
+        },
+        "attachments": [],
+        "auditLogs": [
+          {
+            "id": 1,
+            "ticketId": 1,
+            "action": "STATUS_CHANGE",
+            "oldValue": "{\"status\":\"OPEN\"}",
+            "newValue": "{\"status\":\"IN_PROGRESS\"}",
+            "performedBy": "user-agent-1",
+            "timestamp": "2026-12-11T19:10:28.805Z",
+            "user": {
+              "fullName": "Sarah Connor",
+              "email": "agent@example.com",
+              "role": "AGENT_L2"
+            }
+          }
+        ],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "timeOpenHours": 3,
+        "csatRating": null,
+        "csatComment": null,
+        "csatSubmittedAt": null
+      },
+      {
+        "id": 2,
+        "ticketKey": "TKT-2026-0002",
+        "title": "Medical Imaging PACS Workstation VLAN Switch Isolation Failure",
+        "description": "<p>Engineering workstation cannot ping gateway switch after industrial perimeter maintenance. Required for patient imaging deployment.</p>",
+        "status": "OPEN",
+        "priority": "CRITICAL",
+        "slaStatus": "WITHIN_SLA",
+        "createdById": "user-client-1",
+        "requesterName": "Dr. Amina Mansouri",
+        "requesterEmail": "a.mansouri@elchifa-clinic.dz",
+        "organizationId": "org-2",
+        "organizationName": "Clinique Internationale El Chifa",
+        "assetId": "asset-2",
+        "category": "Network & Connectivity",
+        "assignedDeptId": "dept-network",
+        "supportGroupId": "grp-4",
+        "supportGroupName": "Network Operations (NOC)",
+        "assignedToUserId": "user-agent-wilson",
+        "createdAt": "2026-12-11T20:10:28.805Z",
+        "slaDeadline": "2026-12-12T00:10:28.805Z",
+        "dueDate": "2026-12-12T01:10:28.805Z",
+        "completedAt": null,
+        "firstResponseTimeMinutes": 18,
+        "otAssetTag": "ITB-SRV-002",
+        "assignedDept": {
+          "id": "dept-network",
+          "name": "Network Engineering & Telecom",
+          "type": "IT",
+          "slaHours": 4,
+          "isActive": true
+        },
+        "assignedAgent": null,
+        "attachments": [],
+        "auditLogs": [],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "timeOpenHours": 1,
+        "workLogs": [],
+        "csatRating": 4,
+        "csatComment": "PACS workstation VLAN routing restored quickly after site check.",
+        "csatSubmittedAt": "2026-12-10T01:58:28.805Z"
+      },
+      {
+        "id": 3,
+        "ticketKey": "TKT-2026-0003",
+        "title": "Core Switch Port CRC Error & Packet Dropping",
+        "description": "<p>Catalyst 9300 switch shows over 25,000 CRC frame errors on GigabitEthernet 1/0/14. High latency observed across financial transactions.</p>",
+        "status": "RESOLVED",
+        "priority": "HIGH",
+        "slaStatus": "BREACHED",
+        "createdById": "user-client-1",
+        "requesterName": "Tarek Benali",
+        "requesterEmail": "t.benali@numidia.dz",
+        "organizationId": "org-3",
+        "organizationName": "Numidia Digital Banking Corp",
+        "assetId": "asset-3",
+        "category": "Network & Connectivity",
+        "assignedDeptId": "dept-network",
+        "supportGroupId": "grp-4",
+        "supportGroupName": "Network Operations (NOC)",
+        "assignedToUserId": "user-agent-wilson",
+        "createdAt": "2026-12-10T21:10:28.805Z",
+        "completedAt": "2026-12-11T19:10:28.805Z",
+        "slaDeadline": "2026-12-11T01:10:28.805Z",
+        "firstResponseTimeMinutes": 12,
+        "resolutionTimeHours": 3.2,
+        "otAssetTag": "ITB-SW-003",
+        "assignedDept": {
+          "id": "dept-network",
+          "name": "Network Engineering & Telecom",
+          "type": "IT",
+          "slaHours": 4,
+          "isActive": true
+        },
+        "assignedAgent": null,
+        "attachments": [],
+        "auditLogs": [
+          {
+            "id": 2,
+            "ticketId": 3,
+            "action": "STATUS_CHANGE",
+            "oldValue": "{\"status\":\"IN_PROGRESS\"}",
+            "newValue": "{\"status\":\"COMPLETED\"}",
+            "performedBy": "user-agent-1",
+            "timestamp": "2026-12-11T01:10:28.805Z",
+            "user": {
+              "fullName": "Sarah Connor",
+              "email": "agent@example.com",
+              "role": "AGENT_L2"
+            }
+          }
+        ],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "timeOpenHours": 22,
+        "workLogs": [],
+        "csatRating": 5,
+        "csatComment": "Exceptional turnaround isolating the Catalyst switch CRC fault without downtime.",
+        "csatSubmittedAt": "2026-12-11T19:40:28.804Z"
+      },
+      {
+        "id": 4,
+        "ticketKey": "TKT-2026-0004",
+        "title": "GlobalProtect Multi-Factor VPN Tunnel Authentication Timeout",
+        "description": "<p>Remote physicians and radiologists receiving RADIUS authorization timeout when attempting to review critical emergency scans.</p>",
+        "status": "ESCALATED",
+        "priority": "CRITICAL",
+        "slaStatus": "APPROACHING_DEADLINE",
+        "createdById": "user-client-1",
+        "requesterName": "Dr. Amina Mansouri",
+        "requesterEmail": "a.mansouri@elchifa-clinic.dz",
+        "organizationId": "org-2",
+        "organizationName": "Clinique Internationale El Chifa",
+        "category": "Cybersecurity & Access",
+        "assignedDeptId": "dept-cybersec",
+        "supportGroupId": "grp-5",
+        "supportGroupName": "Cybersecurity & SOC",
+        "assignedToUserId": "user-admin-1",
+        "createdAt": "2026-12-11T19:10:28.805Z",
+        "slaDeadline": "2026-12-11T22:10:28.805Z",
+        "firstResponseTimeMinutes": 8,
+        "assignedDept": {
+          "id": "dept-cybersec",
+          "name": "Cybersecurity & DMZ Infrastructure",
+          "type": "IT",
+          "slaHours": 2,
+          "isActive": true
+        },
+        "assignedAgent": {
+          "id": "user-admin-1",
+          "fullName": "Sarah Chen",
+          "email": "admin@example.com",
+          "role": "ADMIN",
+          "jobTitle": "IT Operations Administrator"
+        },
+        "attachments": [],
+        "auditLogs": [],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "timeOpenHours": 2,
+        "workLogs": [],
+        "csatRating": null,
+        "csatComment": null,
+        "csatSubmittedAt": null
+      },
+      {
+        "id": 5,
+        "ticketKey": "TKT-2026-0005",
+        "title": "BaridiMob Payment Webhook API Signature Verification Drop",
+        "description": "<p>Customer billing module unable to finalize instant payment receipts due to HMAC signature mismatch on baridimob endpoint.</p>",
+        "status": "ASSIGNED",
+        "priority": "MEDIUM",
+        "slaStatus": "WITHIN_SLA",
+        "createdById": "user-client-1",
+        "requesterName": "Tarek Benali",
+        "requesterEmail": "t.benali@numidia.dz",
+        "organizationId": "org-3",
+        "organizationName": "Numidia Digital Banking Corp",
+        "category": "Applications & ERP",
+        "assignedDeptId": "dept-general",
+        "supportGroupId": "grp-6",
+        "supportGroupName": "Applications & Enterprise ERP",
+        "assignedToUserId": "user-agent-patel",
+        "createdAt": "2026-12-11T16:10:28.805Z",
+        "slaDeadline": "2026-12-12T04:10:28.805Z",
+        "firstResponseTimeMinutes": 22,
+        "assignedDept": {
+          "id": "dept-general",
+          "name": "General Helpdesk & Tier 1 Support",
+          "type": "IT",
+          "slaHours": 12,
+          "isActive": true
+        },
+        "assignedAgent": null,
+        "attachments": [],
+        "auditLogs": [],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "timeOpenHours": 5,
+        "workLogs": [],
+        "csatRating": null,
+        "csatComment": null,
+        "csatSubmittedAt": null
+      },
+      {
+        "id": 6,
+        "ticketKey": "TKT-2026-0006",
+        "title": "Offsite Veeam Immutable SAN Storage Replication Check",
+        "description": "<p>Automated backup job verification succeeded with 100% block integrity on secondary storage repository.</p>",
+        "status": "CLOSED",
+        "priority": "LOW",
+        "slaStatus": "WITHIN_SLA",
+        "createdById": "user-admin-1",
+        "requesterName": "Alex Morgan",
+        "organizationId": "org-1",
+        "organizationName": "SARL Atlas Logistics & Cold Chain",
+        "category": "Servers & Virtualization",
+        "assignedDeptId": "dept-network",
+        "supportGroupId": "grp-3",
+        "supportGroupName": "Infrastructure & Virtualization",
+        "assignedToUserId": "user-agent-kim",
+        "createdAt": "2026-12-09T21:10:28.805Z",
+        "completedAt": "2026-12-10T21:10:28.805Z",
+        "firstResponseTimeMinutes": 30,
+        "resolutionTimeHours": 1.5,
+        "assignedDept": {
+          "id": "dept-network",
+          "name": "Network Engineering & Telecom",
+          "type": "IT",
+          "slaHours": 4,
+          "isActive": true
+        },
+        "assignedAgent": null,
+        "attachments": [],
+        "auditLogs": [],
+        "createdBy": {
+          "email": "admin@example.com",
+          "fullName": "Sarah Chen",
+          "role": "ADMIN"
+        },
+        "requesterEmail": "admin@example.com",
+        "timeOpenHours": 24,
+        "workLogs": [],
+        "csatRating": 5,
+        "csatComment": "Veeam immutable backup integrity verification report was detailed and thorough.",
+        "csatSubmittedAt": "2026-12-10T23:34:28.805Z"
+      },
+      {
+        "id": 7,
+        "ticketKey": "TKT-2026-0007",
+        "title": "Cold Storage Temperature Sensor Polling Alarm in Bay 4",
+        "description": "<p>Refrigeration chiller temperature climbed above threshold 4.5°C. Immediate calibration of sensor node required.</p>",
+        "status": "OPEN",
+        "priority": "CRITICAL",
+        "slaStatus": "BREACHED",
+        "createdById": "user-client-1",
+        "requesterName": "Karim Bouzid",
+        "requesterEmail": "k.bouzid@atlas-logistics.dz",
+        "organizationId": "org-1",
+        "organizationName": "SARL Atlas Logistics & Cold Chain",
+        "category": "Industrial OT & SCADA",
+        "assignedDeptId": "dept-ot-sec",
+        "supportGroupId": "grp-7",
+        "supportGroupName": "Field Service & Hardware",
+        "assignedToUserId": "user-tech-1",
+        "createdAt": "2026-12-11T11:10:28.805Z",
+        "slaDeadline": "2026-12-11T19:10:28.805Z",
+        "firstResponseTimeMinutes": 45,
+        "assignedDept": {
+          "id": "dept-ot-sec",
+          "name": "Industrial OT & SCADA Automation",
+          "type": "OT",
+          "slaHours": 4,
+          "isActive": true
+        },
+        "assignedAgent": {
+          "id": "user-tech-1",
+          "fullName": "Farid Mansouri",
+          "email": "tech@example.com",
+          "role": "FIELD_TECH",
+          "jobTitle": "Lead Field Service Technician"
+        },
+        "attachments": [],
+        "auditLogs": [],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "timeOpenHours": 10,
+        "workLogs": [],
+        "csatRating": null,
+        "csatComment": null,
+        "csatSubmittedAt": null
+      },
+      {
+        "id": 8,
+        "ticketKey": "TKT-2026-0008",
+        "title": "Laptop Blue Screen (BSOD) on Windows 11 Accounting Workstation",
+        "description": "<p>Finance workstation crashed with error DPC_WATCHDOG_VIOLATION during monthly closing spreadsheet processing.</p>",
+        "status": "PENDING_CUSTOMER",
+        "priority": "MEDIUM",
+        "slaStatus": "WITHIN_SLA",
+        "createdById": "user-client-1",
+        "requesterName": "Karim Bouzid",
+        "organizationId": "org-1",
+        "organizationName": "SARL Atlas Logistics & Cold Chain",
+        "category": "Workstations & Devices",
+        "assignedDeptId": "dept-general",
+        "supportGroupId": "grp-1",
+        "supportGroupName": "Helpdesk L1 (First Response)",
+        "assignedToUserId": "user-agent-garcia",
+        "createdAt": "2026-12-11T13:10:28.805Z",
+        "slaDeadline": "2026-12-12T13:10:28.805Z",
+        "firstResponseTimeMinutes": 15,
+        "assignedDept": {
+          "id": "dept-general",
+          "name": "General Helpdesk & Tier 1 Support",
+          "type": "IT",
+          "slaHours": 12,
+          "isActive": true
+        },
+        "assignedAgent": null,
+        "attachments": [],
+        "auditLogs": [],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "requesterEmail": "client@example.com",
+        "timeOpenHours": 8,
+        "workLogs": [],
+        "csatRating": null,
+        "csatComment": null,
+        "csatSubmittedAt": null
+      },
+      {
+        "id": 9,
+        "ticketKey": "TKT-2026-0009",
+        "title": "SIP Trunk Registration Dropped on PBX Extension 402",
+        "description": "<p>Customer call center inbound phone line giving fast busy signal. SIP trunk authentication re-registration required.</p>",
+        "status": "IN_PROGRESS",
+        "priority": "HIGH",
+        "slaStatus": "WITHIN_SLA",
+        "createdById": "user-client-1",
+        "requesterName": "Dr. Amina Mansouri",
+        "organizationId": "org-2",
+        "organizationName": "Clinique Internationale El Chifa",
+        "category": "Telephony & VoIP",
+        "assignedDeptId": "dept-network",
+        "supportGroupId": "grp-4",
+        "supportGroupName": "Network Operations (NOC)",
+        "assignedToUserId": "user-agent-wilson",
+        "createdAt": "2026-12-11T17:10:28.805Z",
+        "slaDeadline": "2026-12-12T01:10:28.805Z",
+        "firstResponseTimeMinutes": 20,
+        "assignedDept": {
+          "id": "dept-network",
+          "name": "Network Engineering & Telecom",
+          "type": "IT",
+          "slaHours": 4,
+          "isActive": true
+        },
+        "assignedAgent": null,
+        "attachments": [],
+        "auditLogs": [],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "requesterEmail": "client@example.com",
+        "timeOpenHours": 4,
+        "workLogs": [],
+        "csatRating": null,
+        "csatComment": null,
+        "csatSubmittedAt": null
+      },
+      {
+        "id": 10,
+        "ticketKey": "TKT-2026-0010",
+        "title": "New Laboratory Technician Active Directory & VPN Provisioning",
+        "description": "<p>Onboarding request for new lab technician. Requires PACS imaging read access and badge credentials.</p>",
+        "status": "NEW",
+        "priority": "LOW",
+        "slaStatus": "WITHIN_SLA",
+        "createdById": "user-client-1",
+        "requesterName": "Dr. Amina Mansouri",
+        "organizationId": "org-2",
+        "organizationName": "Clinique Internationale El Chifa",
+        "category": "Workstations & Devices",
+        "assignedDeptId": "dept-general",
+        "supportGroupId": "grp-1",
+        "supportGroupName": "Helpdesk L1 (First Response)",
+        "assignedToUserId": null,
+        "createdAt": "2026-12-11T20:10:28.805Z",
+        "slaDeadline": "2026-12-12T20:10:28.805Z",
+        "assignedDept": {
+          "id": "dept-general",
+          "name": "General Helpdesk & Tier 1 Support",
+          "type": "IT",
+          "slaHours": 12,
+          "isActive": true
+        },
+        "assignedAgent": null,
+        "attachments": [],
+        "auditLogs": [],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "requesterEmail": "client@example.com",
+        "timeOpenHours": 1,
+        "workLogs": [],
+        "csatRating": null,
+        "csatComment": null,
+        "csatSubmittedAt": null
+      },
+      {
+        "id": 11,
+        "ticketKey": "TKT-2026-0011",
+        "title": "Office Printer Queue Jammed on 2nd Floor Floorplan Plotter",
+        "description": "<p>Plotter is offline with paper jam indicator. Technicians on-site needed to clear roller obstruction.</p>",
+        "status": "NEW",
+        "priority": "LOW",
+        "slaStatus": "WITHIN_SLA",
+        "createdById": "user-client-1",
+        "requesterName": "Karim Bouzid",
+        "organizationId": "org-1",
+        "organizationName": "SARL Atlas Logistics & Cold Chain",
+        "category": "Field Hardware & On-Site",
+        "assignedDeptId": "dept-fieldtech",
+        "supportGroupId": "grp-7",
+        "supportGroupName": "Field Service & Hardware",
+        "assignedToUserId": null,
+        "createdAt": "2026-12-11T19:10:28.805Z",
+        "slaDeadline": "2026-12-12T07:10:28.805Z",
+        "assignedDept": {
+          "id": "dept-fieldtech",
+          "name": "Field Service & Hardware Maintenance",
+          "type": "IT",
+          "slaHours": 8,
+          "isActive": true
+        },
+        "assignedAgent": null,
+        "attachments": [],
+        "auditLogs": [],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "requesterEmail": "client@example.com",
+        "timeOpenHours": 2,
+        "workLogs": [],
+        "csatRating": null,
+        "csatComment": null,
+        "csatSubmittedAt": null
+      },
+      {
+        "id": 12,
+        "ticketKey": "TKT-2026-0012",
+        "title": "Cisco Catalyst Switch STP Topology Change Loop on Port 24",
+        "description": "<p>Spanning tree protocol detected redundant loop causing broadcast frame storm across VLAN 10.</p>",
+        "status": "REOPENED",
+        "priority": "HIGH",
+        "slaStatus": "APPROACHING_DEADLINE",
+        "createdById": "user-client-1",
+        "requesterName": "Tarek Benali",
+        "organizationId": "org-3",
+        "organizationName": "Numidia Digital Banking Corp",
+        "category": "Network & Connectivity",
+        "assignedDeptId": "dept-network",
+        "supportGroupId": "grp-4",
+        "supportGroupName": "Network Operations (NOC)",
+        "assignedToUserId": "user-agent-l2",
+        "createdAt": "2026-12-11T15:10:28.805Z",
+        "slaDeadline": "2026-12-11T23:10:28.805Z",
+        "firstResponseTimeMinutes": 10,
+        "assignedDept": {
+          "id": "dept-network",
+          "name": "Network Engineering & Telecom",
+          "type": "IT",
+          "slaHours": 4,
+          "isActive": true
+        },
+        "assignedAgent": {
+          "id": "user-agent-l2",
+          "fullName": "James Wilson",
+          "email": "agent-l2@itbox.pro",
+          "role": "AGENT_L2",
+          "jobTitle": "Lead Senior Network Engineer (Tier 2)",
+          "agentLevel": 2
+        },
+        "attachments": [],
+        "auditLogs": [],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "requesterEmail": "client@example.com",
+        "timeOpenHours": 6,
+        "workLogs": [],
+        "csatRating": null,
+        "csatComment": null,
+        "csatSubmittedAt": null
+      },
+      {
+        "id": 13,
+        "ticketKey": "TKT-2026-0013",
+        "title": "DDoS Volumetric UDP Flood Alert on DMZ Gateway",
+        "description": "<p>SOC alert: 4.2 Gbps UDP flood targeting perimeter DNS resolver. Mitigation scrubbing rules required.</p>",
+        "status": "OPEN",
+        "priority": "HIGH",
+        "slaStatus": "WITHIN_SLA",
+        "createdById": "user-client-1",
+        "requesterName": "Karim Bouzid",
+        "requesterEmail": "k.bouzid@atlas-logistics.dz",
+        "organizationId": "org-1",
+        "organizationName": "SARL Atlas Logistics & Cold Chain",
+        "category": "Cybersecurity & DMZ",
+        "assignedDeptId": "dept-cybersec",
+        "supportGroupId": "grp-2",
+        "supportGroupName": "Cybersecurity / SOC",
+        "assignedToUserId": null,
+        "assignedAgentId": null,
+        "createdAt": "2026-12-11T20:10:28.805Z",
+        "slaDeadline": "2026-12-12T00:10:28.805Z",
+        "firstResponseTimeMinutes": 8,
+        "assignedDept": {
+          "id": "dept-cybersec",
+          "name": "Cybersecurity & DMZ Infrastructure",
+          "type": "IT",
+          "slaHours": 2,
+          "isActive": true
+        },
+        "assignedAgent": null,
+        "attachments": [],
+        "auditLogs": [],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "timeOpenHours": 1,
+        "workLogs": [],
+        "csatRating": null,
+        "csatComment": null,
+        "csatSubmittedAt": null
+      },
+      {
+        "id": 14,
+        "ticketKey": "TKT-2026-0014",
+        "title": "SOC Alert: Critical Ransomware Canary Tripwire Triggered on File Server",
+        "description": "<p>Immediate containment: Suspicious file renaming activity detected on NAS share. Machine quarantined from VLAN.</p>",
+        "status": "IN_PROGRESS",
+        "priority": "CRITICAL",
+        "slaStatus": "APPROACHING_DEADLINE",
+        "createdById": "user-client-1",
+        "requesterName": "Youcef Benali",
+        "requesterEmail": "y.benali@numidia-fintech.dz",
+        "organizationId": "org-3",
+        "organizationName": "Numidia Digital Banking Corp",
+        "category": "Cybersecurity & DMZ",
+        "assignedDeptId": "dept-cybersec",
+        "supportGroupId": "grp-2",
+        "supportGroupName": "Cybersecurity / SOC",
+        "assignedToUserId": "user-cyber-l2",
+        "assignedAgentId": "user-cyber-l2",
+        "claimedAt": "2026-12-11T19:10:28.805Z",
+        "createdAt": "2026-12-11T19:10:28.805Z",
+        "slaDeadline": "2026-12-11T22:10:28.805Z",
+        "firstResponseTimeMinutes": 5,
+        "assignedDept": {
+          "id": "dept-cybersec",
+          "name": "Cybersecurity & DMZ Infrastructure",
+          "type": "IT",
+          "slaHours": 2,
+          "isActive": true
+        },
+        "assignedAgent": {
+          "id": "user-cyber-l2",
+          "fullName": "Amine Zerrouki",
+          "email": "cyber-l2@itbox.pro",
+          "role": "AGENT_L2",
+          "jobTitle": "Senior Cybersecurity & SOC Engineer (Tier 2)",
+          "agentLevel": 2
+        },
+        "attachments": [],
+        "auditLogs": [],
+        "createdBy": {
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "role": "CLIENT_ADMIN"
+        },
+        "timeOpenHours": 2,
+        "workLogs": [],
+        "csatRating": null,
+        "csatComment": null,
+        "csatSubmittedAt": null
+      }
+    ],
+    "auditLogs": [
+      {
+        "id": 1,
+        "ticketId": 1,
+        "action": "STATUS_CHANGE",
+        "oldValue": "{\"status\":\"OPEN\"}",
+        "newValue": "{\"status\":\"IN_PROGRESS\"}",
+        "performedBy": "user-agent-1",
+        "timestamp": "2026-12-11T19:10:28.805Z"
+      },
+      {
+        "id": 2,
+        "ticketId": 3,
+        "action": "STATUS_CHANGE",
+        "oldValue": "{\"status\":\"IN_PROGRESS\"}",
+        "newValue": "{\"status\":\"COMPLETED\"}",
+        "performedBy": "user-agent-1",
+        "timestamp": "2026-12-11T01:10:28.805Z"
+      }
+    ],
+    "accessLogs": [
+      {
+        "id": "acl-1797023435258-4xxbd",
+        "correlationId": "cor-1797023435256-su4up",
+        "userId": "user-admin-1",
+        "userEmail": "admin@example.com",
+        "userRole": "ADMIN",
+        "resource": "SETTINGS",
+        "action": "create",
+        "status": "ALLOWED",
+        "ipAddress": "127.0.0.1",
+        "timestamp": "2026-12-11T21:10:35.258Z"
+      },
+      {
+        "id": "acl-1797023435231-ex3ph",
+        "correlationId": "cor-1797023435231-44c75",
+        "userId": "user-admin-1",
+        "userEmail": "admin@example.com",
+        "userRole": "ADMIN",
+        "resource": "AUTH",
+        "action": "login",
+        "status": "ALLOWED",
+        "ipAddress": "127.0.0.1",
+        "timestamp": "2026-12-11T21:10:35.231Z"
+      }
+    ],
+    "invoices": [
+      {
+        "id": "inv-1",
+        "invoiceNumber": "INV-202610-001",
+        "amount": 185000,
+        "currency": "DZD",
+        "status": "PENDING",
+        "dueDate": "2026-12-25T21:10:28.805Z",
+        "clientId": "user-client-1",
+        "createdAt": "2026-12-06T21:10:28.805Z",
+        "updatedAt": "2026-12-06T21:10:28.805Z",
+        "client": {
+          "id": "user-client-1",
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "phone": "+213 550 12 34 56"
+        },
+        "organizationName": "SARL Atlas Logistics & Cold Chain",
+        "payments": []
+      },
+      {
+        "id": "inv-2",
+        "invoiceNumber": "INV-202609-089",
+        "amount": 320000,
+        "currency": "DZD",
+        "status": "PAID",
+        "dueDate": "2026-12-01T21:10:28.805Z",
+        "clientId": "user-client-1",
+        "createdAt": "2026-11-01T21:10:28.805Z",
+        "updatedAt": "2026-11-29T21:10:28.805Z",
+        "client": {
+          "id": "user-client-1",
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "phone": "+213 550 12 34 56"
+        },
+        "organizationName": "SARL Atlas Logistics & Cold Chain",
+        "payments": [
+          {
+            "id": "pay-1",
+            "invoiceId": "inv-2",
+            "amount": 320000,
+            "method": "BANK_TRANSFER",
+            "proofImage": null,
+            "paidAt": "2026-11-29T21:10:28.805Z",
+            "createdAt": "2026-11-29T21:10:28.805Z"
+          }
+        ]
+      },
+      {
+        "id": "inv-3",
+        "invoiceNumber": "INV-202608-042",
+        "amount": 120000,
+        "currency": "DZD",
+        "status": "PAID",
+        "dueDate": "2026-10-02T21:10:28.805Z",
+        "clientId": "user-client-1",
+        "createdAt": "2026-10-02T21:10:28.805Z",
+        "updatedAt": "2026-10-27T21:10:28.805Z",
+        "client": {
+          "id": "user-client-1",
+          "email": "client@example.com",
+          "fullName": "Karim Bouzid",
+          "phone": "+213 550 12 34 56"
+        },
+        "organizationName": "SARL Atlas Logistics & Cold Chain",
+        "payments": [
+          {
+            "id": "pay-2",
+            "invoiceId": "inv-3",
+            "amount": 120000,
+            "method": "BARIDIMOB",
+            "proofImage": null,
+            "paidAt": "2026-10-27T21:10:28.805Z",
+            "createdAt": "2026-10-27T21:10:28.805Z"
+          }
+        ]
+      }
+    ],
+    "payments": [
+      {
+        "id": "pay-1",
+        "invoiceId": "inv-2",
+        "amount": 320000,
+        "method": "BANK_TRANSFER",
+        "proofImage": null,
+        "paidAt": "2026-11-29T21:10:28.805Z",
+        "createdAt": "2026-11-29T21:10:28.805Z"
+      },
+      {
+        "id": "pay-2",
+        "invoiceId": "inv-3",
+        "amount": 120000,
+        "method": "BARIDIMOB",
+        "proofImage": null,
+        "paidAt": "2026-10-27T21:10:28.805Z",
+        "createdAt": "2026-10-27T21:10:28.805Z"
+      }
+    ],
+    "rbacMatrix": {
+      "SUPER_ADMIN": {
+        "TICKET": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "MESSAGE": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "ATTACHMENT": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "USER": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "DEPARTMENT": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "CUSTOMER": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "ASSET": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "WORK_ORDER": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "CALL_LOG": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "CONTRACT": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "INVOICE": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "PAYMENT": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "AUTOMATION_RULE": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "AUDIT_LOG": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "REPORT": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "SETTINGS": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ]
+      },
+      "ADMIN": {
+        "TICKET": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "MESSAGE": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "ATTACHMENT": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "USER": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "DEPARTMENT": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "CUSTOMER": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "ASSET": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "WORK_ORDER": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "CALL_LOG": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "CONTRACT": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "INVOICE": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "PAYMENT": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "AUTOMATION_RULE": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "AUDIT_LOG": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "REPORT": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "SETTINGS": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ]
+      },
+      "FINANCE": {
+        "TICKET": [
+          "read"
+        ],
+        "MESSAGE": [
+          "read"
+        ],
+        "ATTACHMENT": [
+          "read"
+        ],
+        "CUSTOMER": [
+          "read"
+        ],
+        "INVOICE": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "PAYMENT": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "CONTRACT": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "assign",
+          "escalate",
+          "export",
+          "approve"
+        ],
+        "REPORT": [
+          "read",
+          "export"
+        ],
+        "AUDIT_LOG": [
+          "read"
+        ]
+      },
+      "DEPT_MANAGER": {
+        "TICKET": [
+          "create",
+          "read",
+          "update",
+          "assign",
+          "escalate",
+          "export"
+        ],
+        "MESSAGE": [
+          "create",
+          "read",
+          "update"
+        ],
+        "ATTACHMENT": [
+          "create",
+          "read"
+        ],
+        "USER": [
+          "read",
+          "update"
+        ],
+        "DEPARTMENT": [
+          "read"
+        ],
+        "CUSTOMER": [
+          "read",
+          "update"
+        ],
+        "ASSET": [
+          "create",
+          "read",
+          "update",
+          "delete"
+        ],
+        "WORK_ORDER": [
+          "create",
+          "read",
+          "update",
+          "assign"
+        ],
+        "REPORT": [
+          "read",
+          "export"
+        ],
+        "AUDIT_LOG": [
+          "read"
+        ]
+      },
+      "AGENT_L3": {
+        "TICKET": [
+          "create",
+          "read",
+          "update",
+          "assign",
+          "escalate",
+          "export"
+        ],
+        "MESSAGE": [
+          "create",
+          "read",
+          "update"
+        ],
+        "ATTACHMENT": [
+          "create",
+          "read"
+        ],
+        "CUSTOMER": [
+          "read"
+        ],
+        "ASSET": [
+          "create",
+          "read",
+          "update"
+        ],
+        "WORK_ORDER": [
+          "read",
+          "update"
+        ],
+        "REPORT": [
+          "read",
+          "export"
+        ],
+        "AUDIT_LOG": [
+          "read"
+        ]
+      },
+      "AGENT_L2": {
+        "TICKET": [
+          "create",
+          "read",
+          "update",
+          "escalate"
+        ],
+        "MESSAGE": [
+          "create",
+          "read"
+        ],
+        "ATTACHMENT": [
+          "create",
+          "read"
+        ],
+        "CUSTOMER": [
+          "read"
+        ],
+        "ASSET": [
+          "read"
+        ],
+        "WORK_ORDER": [
+          "read"
+        ],
+        "REPORT": [
+          "read"
+        ]
+      },
+      "AGENT_L1": {
+        "TICKET": [
+          "create",
+          "read",
+          "update"
+        ],
+        "MESSAGE": [
+          "create",
+          "read"
+        ],
+        "ATTACHMENT": [
+          "create",
+          "read"
+        ],
+        "CUSTOMER": [
+          "read"
+        ],
+        "ASSET": [
+          "read"
+        ],
+        "WORK_ORDER": [
+          "read"
+        ]
+      },
+      "FIELD_TECH": {
+        "TICKET": [
+          "read"
+        ],
+        "MESSAGE": [
+          "create",
+          "read"
+        ],
+        "WORK_ORDER": [
+          "read",
+          "update"
+        ],
+        "ASSET": [
+          "read"
+        ]
+      },
+      "CLIENT_ADMIN": {
+        "TICKET": [
+          "create",
+          "read",
+          "update"
+        ],
+        "MESSAGE": [
+          "create",
+          "read"
+        ],
+        "ATTACHMENT": [
+          "create",
+          "read"
+        ],
+        "USER": [
+          "read",
+          "update"
+        ],
+        "ASSET": [
+          "read"
+        ],
+        "INVOICE": [
+          "read"
+        ],
+        "CUSTOMER": [
+          "read"
+        ]
+      },
+      "CLIENT_USER": {
+        "TICKET": [
+          "create",
+          "read",
+          "update"
+        ],
+        "MESSAGE": [
+          "create",
+          "read"
+        ],
+        "ATTACHMENT": [
+          "create",
+          "read"
+        ],
+        "ASSET": [
+          "read"
+        ],
+        "INVOICE": [
+          "read"
+        ]
+      },
+      "TELEPHONY_OPERATOR": {
+        "CALL_LOG": [
+          "create",
+          "read",
+          "update"
+        ],
+        "CUSTOMER": [
+          "read"
+        ],
+        "USER": [
+          "read"
+        ]
+      },
+      "AUDITOR": {
+        "TICKET": [
+          "read",
+          "export"
+        ],
+        "MESSAGE": [
+          "read",
+          "export"
+        ],
+        "ATTACHMENT": [
+          "read",
+          "export"
+        ],
+        "USER": [
+          "read",
+          "export"
+        ],
+        "DEPARTMENT": [
+          "read",
+          "export"
+        ],
+        "CUSTOMER": [
+          "read",
+          "export"
+        ],
+        "ASSET": [
+          "read",
+          "export"
+        ],
+        "WORK_ORDER": [
+          "read",
+          "export"
+        ],
+        "CALL_LOG": [
+          "read",
+          "export"
+        ],
+        "CONTRACT": [
+          "read",
+          "export"
+        ],
+        "INVOICE": [
+          "read",
+          "export"
+        ],
+        "PAYMENT": [
+          "read",
+          "export"
+        ],
+        "AUTOMATION_RULE": [
+          "read",
+          "export"
+        ],
+        "AUDIT_LOG": [
+          "read",
+          "export"
+        ],
+        "REPORT": [
+          "read",
+          "export"
+        ],
+        "SETTINGS": [
+          "read",
+          "export"
+        ]
+      },
+      "API_SERVICE": {
+        "TICKET": [
+          "read"
+        ],
+        "ASSET": [
+          "read"
+        ],
+        "USER": [
+          "read"
+        ],
+        "CUSTOMER": [
+          "read"
+        ],
+        "WORK_ORDER": [
+          "read"
+        ],
+        "REPORT": [
+          "read"
+        ],
+        "CONTRACT": [
+          "read"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,995 @@
+# ITBOX Support Pro — Enterprise RBAC: The True Architecture
+
+## 0. Why the previous attempts failed (read this first)
+
+The transcript shows four distinct failure modes, not one:
+
+| Failure | Root cause | Fix in this architecture |
+|---|---|---|
+| `The request timed out` after editing 25 files | A 25‑file single‑shot edit cannot be type‑checked incrementally; TS errors accumulate silently | **Phase‑gated build**: each layer compiles green before the next is touched |
+| `The dev server didn't start` | `JWT_SECRET` was asserted at boot **and** the 25‑file edit left `server.ts` importing a non‑existent `scope.ts` export | Boot‑time env validation with a **fallback dev secret** + strict module boundary (`shared/`) |
+| `Limites de quota dépassées` on a 59‑min run | The model was asked to write the whole thing in one turn | **Atomic file contract** — each file is independently testable; no cross‑file churn |
+| `the platform don't work correct` | "Same map shared from `src/types.ts`" is architecturally impossible — server middleware cannot import a Vite client type file at runtime | **`shared/` package imported by both `server/` and `src/`** via `tsconfig` path aliases |
+
+The **single biggest architectural error** in the prior attempt was trying to keep the permission matrix in `src/types.ts` and have the server read it. That cannot work: the server runs under `ts-node`/`node`, the client under Vite. They must share a **third, framework‑agnostic module**. Everything below is built on that correction.
+
+---
+
+## 1. True directory structure
+
+```
+itbox-support-pro/
+├── shared/                          ← framework-agnostic, imported by BOTH sides
+│   └── rbac/
+│       ├── roles.ts                 Role enum
+│       ├── resources.ts             Resource + Action enums
+│       ├── permissions.ts           PERMISSIONS matrix (SOURCE OF TRUTH)
+│       ├── scopes.ts                resolveTicketScope / resolveOrgScope / matchesScope
+│       └── index.ts                 barrel
+│
+├── server/
+│   ├── middleware/
+│   │   ├── rbac.ts                  authenticate / authorize / authorizeAll
+│   │   ├── scope.ts                 scopeTicket / scopeOrganization / guardTicketAccess
+│   │   └── auditDenial.ts           writes AccessLog on 403
+│   ├── utils/
+│   │   ├── accessLog.ts             auditDenial / auditSuccess
+│   │   ├── mockDb.ts                in-memory DB + seed
+│   │   └── errors.ts                ForbiddenError / UnauthorizedError
+│   ├── api/
+│   │   ├── auth.ts                  POST /api/auth/login, /api/auth/me
+│   │   ├── tickets.ts               CRUD + GET /:id
+│   │   ├── assignments.ts           A/B/C workflows
+│   │   ├── invoices.ts
+│   │   ├── payments.ts
+│   │   ├── customers.ts
+│   │   └── ... (one router per resource)
+│   ├── controllers/
+│   │   └── ticketController.ts      uses req.ticketFilter + guardTicketAccess
+│   ├── socket/
+│   │   └── rooms.ts                 per-role / per-dept room joins
+│   ├── __tests__/
+│   │   ├── rbac.test.ts             matrix + auth + IDOR
+│   │   ├── scope.test.ts            scope resolution unit tests
+│   │   ├── assignments.test.ts      workflows A/B/C
+│   │   ├── finance.test.ts
+│   │   ├── client.test.ts
+│   │   └── helpers/                 seeded fixtures, token factory
+│   ├── vitest.config.ts
+│   └── tsconfig.json                paths: "@shared/*": ["../shared/*"]
+│
+├── src/                             ← Vite client
+│   ├── hooks/
+│   │   ├── usePermission.ts         can(resource, action)
+│   │   ├── useScopedTickets.ts      server-driven fetch
+│   │   └── useAuth.ts
+│   ├── components/
+│   │   ├── RequirePermission.tsx
+│   │   ├── AccessDenied.tsx
+│   │   ├── AssignTicketModal.tsx
+│   │   ├── AssignedAgentsTab.tsx
+│   │   ├── FinanceDashboard.tsx
+│   │   └── RoleSwitcherBar.tsx      ← demo bar, 12 roles
+│   ├── pages/
+│   │   ├── AdminDashboard.tsx
+│   │   └── ClientPortal.tsx
+│   ├── types.ts                     ← re-exports from shared/rbac ONLY
+│   └── ...
+│
+├── docs/
+│   ├── RBAC_MATRIX.md               generated from shared/rbac/permissions.ts
+│   └── ASSIGNMENT_FLOWS.md
+│
+├── .env.example
+├── package.json
+└── tsconfig.json                    paths mirror server's
+```
+
+**Why `shared/` and not `src/types.ts`:** the matrix is a pure data structure with zero framework dependencies. Both `server/middleware/rbac.ts` and `src/hooks/usePermission.ts` do `import { PERMISSIONS } from '@shared/rbac'`. Vite resolves `@shared` via `resolve.alias`; `ts-node` resolves it via `tsconfig-paths`. One source of truth, two runtimes.
+
+---
+
+## 2. The source of truth — `shared/rbac/permissions.ts`
+
+```ts
+// shared/rbac/roles.ts
+export enum Role {
+  SUPER_ADMIN = 'SUPER_ADMIN',
+  ADMIN = 'ADMIN',
+  FINANCE = 'FINANCE',
+  DEPT_MANAGER = 'DEPT_MANAGER',
+  AGENT_L2 = 'AGENT_L2',
+  AGENT_L1 = 'AGENT_L1',
+  FIELD_TECH = 'FIELD_TECH',
+  CLIENT_ADMIN = 'CLIENT_ADMIN',
+  CLIENT_USER = 'CLIENT_USER',
+  TELEPHONY_OPERATOR = 'TELEPHONY_OPERATOR',
+  AUDITOR = 'AUDITOR',
+  API_SERVICE = 'API_SERVICE',
+}
+
+// shared/rbac/resources.ts
+export enum Resource {
+  TICKET = 'TICKET', MESSAGE = 'MESSAGE', ATTACHMENT = 'ATTACHMENT',
+  USER = 'USER', DEPARTMENT = 'DEPARTMENT', CUSTOMER = 'CUSTOMER',
+  ASSET = 'ASSET', WORK_ORDER = 'WORK_ORDER', CALL_LOG = 'CALL_LOG',
+  CONTRACT = 'CONTRACT', INVOICE = 'INVOICE', PAYMENT = 'PAYMENT',
+  AUTOMATION_RULE = 'AUTOMATION_RULE', AUDIT_LOG = 'AUDIT_LOG',
+  REPORT = 'REPORT', SETTINGS = 'SETTINGS',
+}
+
+export enum Action {
+  CREATE = 'create', READ = 'read', UPDATE = 'update', DELETE = 'delete',
+  ASSIGN = 'assign', ESCALATE = 'escalate', EXPORT = 'export', APPROVE = 'approve',
+}
+
+export const ALL_ACTIONS = Object.values(Action);
+export const ALL_RESOURCES = Object.values(Resource);
+
+const ALL = ALL_ACTIONS;
+const RO = [Action.READ];
+
+/** PERMISSIONS[role][resource] = allowed actions. Absent entry = DENIED. */
+export const PERMISSIONS: Record<Role, Partial<Record<Resource, Action[]>>> = {
+  [Role.SUPER_ADMIN]: Object.fromEntries(ALL_RESOURCES.map(r => [r, ALL])),
+
+  [Role.ADMIN]: Object.fromEntries(ALL_RESOURCES.map(r => [r, ALL])),
+
+  [Role.FINANCE]: {
+    TICKET: RO,                       // read-only; update/assign/escalate DENIED
+    MESSAGE: RO,                      // no reply (no CREATE)
+    ATTACHMENT: RO,
+    CUSTOMER: [Action.READ],
+    INVOICE: ALL, PAYMENT: ALL, CONTRACT: ALL,
+    REPORT: [Action.READ, Action.EXPORT],
+    AUDIT_LOG: RO,
+  },
+
+  [Role.DEPT_MANAGER]: {
+    TICKET: [Action.CREATE, Action.READ, Action.UPDATE, Action.ASSIGN, Action.ESCALATE, Action.EXPORT],
+    MESSAGE: [Action.CREATE, Action.READ, Action.UPDATE],
+    ATTACHMENT: [Action.CREATE, Action.READ],
+    USER: [Action.READ, Action.UPDATE],              // own-dept agents only
+    DEPARTMENT: RO,
+    CUSTOMER: [Action.READ, Action.UPDATE],
+    ASSET: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE],
+    WORK_ORDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.ASSIGN],
+    REPORT: [Action.READ, Action.EXPORT],
+    AUDIT_LOG: RO,
+  },
+
+  [Role.AGENT_L2]: {
+    TICKET: [Action.CREATE, Action.READ, Action.UPDATE, Action.ESCALATE],
+    MESSAGE: [Action.CREATE, Action.READ],
+    ATTACHMENT: [Action.CREATE, Action.READ],
+    CUSTOMER: RO, ASSET: RO, WORK_ORDER: RO, REPORT: RO,
+  },
+
+  [Role.AGENT_L1]: {
+    TICKET: [Action.CREATE, Action.READ, Action.UPDATE],   // no ESCALATE (L2 only)
+    MESSAGE: [Action.CREATE, Action.READ],
+    ATTACHMENT: [Action.CREATE, Action.READ],
+    CUSTOMER: RO, ASSET: RO, WORK_ORDER: RO,
+  },
+
+  [Role.FIELD_TECH]: {
+    TICKET: RO,                       // linked tickets only
+    MESSAGE: [Action.CREATE, Action.READ],
+    WORK_ORDER: [Action.READ, Action.UPDATE],
+    ASSET: RO,
+  },
+
+  [Role.CLIENT_ADMIN]: {
+    TICKET: [Action.CREATE, Action.READ, Action.UPDATE],
+    MESSAGE: [Action.CREATE, Action.READ],
+    ATTACHMENT: [Action.CREATE, Action.READ],
+    USER: [Action.READ, Action.UPDATE],   // org users only
+    ASSET: RO,
+    INVOICE: RO,
+    CUSTOMER: RO,
+  },
+
+  [Role.CLIENT_USER]: {
+    TICKET: [Action.CREATE, Action.READ, Action.UPDATE],   // own only
+    MESSAGE: [Action.CREATE, Action.READ],
+    ATTACHMENT: [Action.CREATE, Action.READ],
+    ASSET: RO,                                              // org assets
+    INVOICE: RO,                                            // own org
+  },
+
+  [Role.TELEPHONY_OPERATOR]: {
+    CALL_LOG: [Action.CREATE, Action.READ, Action.UPDATE],
+    CUSTOMER: RO,
+    // TICKET: NO ENTRY → authorize(TICKET, READ) returns 403.
+  },
+
+  [Role.AUDITOR]: {
+    ...Object.fromEntries(ALL_RESOURCES.map(r => [r, RO])),  // read-only GLOBAL
+  },
+
+  [Role.API_SERVICE]: {
+    TICKET: RO, ASSET: RO, USER: RO, CUSTOMER: RO,
+    WORK_ORDER: RO, REPORT: RO, CONTRACT: RO,
+    // JWT narrows further via `apiScopes` (see authorize())
+  },
+};
+```
+
+**Structural guarantees baked in:**
+
+- `FINANCE.TICKET = ['read']` → `authorize(TICKET, UPDATE)` **must** 403. There is no path around it because the matrix is the *only* thing `authorize` consults.
+- `AUDITOR` has no write action on any resource — that is a **type‑level** guarantee from `RO`, not a runtime check.
+- `TELEPHONY_OPERATOR` has no `TICKET` key at all → `PERMISSIONS[role][TICKET]?.includes(action) ?? false` is `false` for every action. No accidental access.
+- `API_SERVICE` is read-only at the matrix level **and** narrowed by token scopes at runtime.
+
+---
+
+## 3. Scope resolver — `shared/rbac/scopes.ts`
+
+Scopes are *filters*, not *permissions*. Permissions say "can you touch this resource class"; scopes say "which rows." Both must pass.
+
+```ts
+import { Role } from './roles';
+
+export interface ScopedUser {
+  id: string;
+  role: Role;
+  departmentId?: string;
+  organizationId?: string;
+  apiScopes?: string[];          // API_SERVICE only
+}
+
+export interface TicketScopeContext {
+  user: ScopedUser;
+  linkedWorkOrderTicketIds?: string[];   // resolved by controller for FIELD_TECH
+}
+
+/** Returns a Prisma/ORM-compatible where-clause. Empty = no filter (global). */
+export function resolveTicketScope(ctx: TicketScopeContext): Record<string, any> {
+  const { user } = ctx;
+
+  switch (user.role) {
+    case Role.SUPER_ADMIN:
+    case Role.ADMIN:
+    case Role.AUDITOR:
+    case Role.FINANCE:
+      return {};                                    // global READ (writes gated by matrix)
+
+    case Role.DEPT_MANAGER:
+    case Role.AGENT_L2:
+      return { departmentId: user.departmentId };
+
+    case Role.AGENT_L1:
+      return {
+        departmentId: user.departmentId,
+        OR: [
+          { assignedAgentId: user.id },
+          { assignedAgentId: null },               // unassigned in own dept
+        ],
+      };
+
+    case Role.FIELD_TECH:
+      return { id: { in: ctx.linkedWorkOrderTicketIds ?? [] } };
+
+    case Role.CLIENT_ADMIN:
+      return { organizationId: user.organizationId };
+
+    case Role.CLIENT_USER:
+      return { createdById: user.id };
+
+    case Role.TELEPHONY_OPERATOR:
+      return { id: '__never__' };                  // matrix already denies TICKET
+
+    case Role.API_SERVICE:
+      return {};                                    // token scopes narrow; matrix read-only
+
+    default:
+      return { id: '__never__' };                  // FAIL CLOSED
+  }
+}
+
+/** Organization-scoped resources: ASSET, INVOICE, CONTRACT, CUSTOMER, USER. */
+export function resolveOrgScope(user: ScopedUser): Record<string, any> {
+  switch (user.role) {
+    case Role.SUPER_ADMIN:
+    case Role.ADMIN:
+    case Role.AUDITOR:
+    case Role.FINANCE:            // FINANCE sees ALL orgs' invoices/payments/contracts
+      return {};
+    case Role.DEPT_MANAGER:
+    case Role.AGENT_L1:
+    case Role.AGENT_L2:
+      return { departmentId: user.departmentId };
+    case Role.CLIENT_ADMIN:
+    case Role.CLIENT_USER:
+      return { organizationId: user.organizationId };
+    case Role.FIELD_TECH:
+      return { assignedTechId: user.id };
+    default:
+      return { id: '__never__' };
+  }
+}
+
+/**
+ * Defense-in-depth predicate: re-evaluates a scope against a fetched row.
+ * Used by guardTicketAccess() to catch IDOR even if the query filter was bypassed.
+ */
+export function matchesScope(row: Record<string, any>, scope: Record<string, any>): boolean {
+  for (const [key, val] of Object.entries(scope)) {
+    if (key === 'OR') {
+      if (!(val as any[]).some(s => matchesScope(row, s))) return false;
+      continue;
+    }
+    if (val && typeof val === 'object' && 'in' in val) {
+      if (!(val.in as any[]).includes(row[key])) return false;
+    } else if (row[key] !== val) {
+      return false;
+    }
+  }
+  return true;
+}
+```
+
+---
+
+## 4. Server middleware stack — `server/middleware/rbac.ts`
+
+```ts
+import { Request, Response, NextFunction } from 'express';
+import jwt from 'jsonwebtoken';
+import { Role, Resource, Action, PERMISSIONS, ScopedUser } from '@shared/rbac';
+import { auditDenial } from '../utils/accessLog';
+import { UnauthorizedError } from '../utils/errors';
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: ScopedUser & { lastLoginAt?: string };
+      ticketFilter?: Record<string, any>;
+      orgFilter?: Record<string, any>;
+    }
+  }
+}
+
+const JWT_SECRET = process.env.JWT_SECRET
+  ?? (process.env.NODE_ENV === 'production'
+        ? (() => { throw new Error('JWT_SECRET is required in production'); })()
+        : 'dev-only-secret-change-me');   // ← fixes "server won't boot" failure
+
+export function authenticate() {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const header = req.headers.authorization ?? '';
+    const [scheme, token] = header.split(' ');
+    if (scheme !== 'Bearer' || !token) return next(new UnauthorizedError('NO_TOKEN'));
+    try {
+      const payload = jwt.verify(token, JWT_SECRET) as ScopedUser & { exp: number };
+      req.user = payload;
+      next();
+    } catch (e: any) {
+      const reason = e.name === 'TokenExpiredError' ? 'TOKEN_EXPIRED' : 'INVALID_TOKEN';
+      return next(new UnauthorizedError(reason));
+    }
+  };
+}
+
+export function authorize(resource: Resource, action: Action) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const user = req.user;
+    if (!user) return next(new UnauthorizedError('UNAUTHENTICATED'));
+
+    const allowed = PERMISSIONS[user.role]?.[resource]?.includes(action) ?? false;
+    if (!allowed) {
+      auditDenial(user, resource, action, req);
+      return res.status(403).json({ error: 'FORBIDDEN', resource, action, role: user.role });
+    }
+
+    // API_SERVICE: token-level scope narrowing (second gate)
+    if (user.role === Role.API_SERVICE) {
+      const tokenScopes = user.apiScopes ?? [];
+      if (action !== Action.READ || !tokenScopes.includes(resource)) {
+        auditDenial(user, resource, action, req);
+        return res.status(403).json({ error: 'TOKEN_SCOPE_DENIED', resource });
+      }
+    }
+
+    next();
+  };
+}
+```
+
+**Middleware order (this order is non-negotiable):**
+
+```ts
+// server/api/tickets.ts
+router.use(authenticate());
+router.get('/',        authorize(Resource.TICKET, Action.READ),   scopeTicket(), listTickets);
+router.get('/:id',     authorize(Resource.TICKET, Action.READ),   scopeTicket(), getTicketById);
+router.post('/',       authorize(Resource.TICKET, Action.CREATE),                 createTicket);
+router.patch('/:id',   authorize(Resource.TICKET, Action.UPDATE), scopeTicket(), updateTicket);
+router.patch('/:id/assign', authorize(Resource.TICKET, Action.ASSIGN), scopeTicket(), assignTicket);
+router.post('/bulk-reassign', authorize(Resource.TICKET, Action.ASSIGN),           bulkReassign);
+```
+
+`authorize` runs **before** `scopeTicket`. If the matrix denies, the scope is never even computed — no chance of a scope leak through a controller that forgot to apply it.
+
+---
+
+## 5. Scope + IDOR guard — `server/middleware/scope.ts`
+
+```ts
+import { Request, Response, NextFunction } from 'express';
+import {
+  resolveTicketScope, resolveOrgScope, matchesScope,
+} from '@shared/rbac';
+import { ForbiddenError } from '../utils/errors';
+
+export function scopeTicket() {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    req.ticketFilter = resolveTicketScope({ user: req.user! });
+    next();
+  };
+}
+
+export function scopeOrganization() {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    req.orgFilter = resolveOrgScope(req.user!);
+    next();
+  };
+}
+
+/**
+ * Defense-in-depth. Call AFTER fetching a ticket, BEFORE serializing.
+ * If the fetched row does not satisfy the user's scope → 403.
+ * This is what catches IDOR: /api/tickets/:guessedUuid
+ */
+export async function guardTicketAccess(req: Request, ticket: any): Promise<void> {
+  if (!req.user) throw new ForbiddenError('UNAUTHENTICATED');
+  let linkedWorkOrderTicketIds: string[] | undefined;
+  if (req.user.role === 'FIELD_TECH') {
+    linkedWorkOrderTicketIds = await req.app.get('db').getLinkedWorkOrderTicketIds(req.user.id);
+  }
+  const scope = resolveTicketScope({ user: req.user, linkedWorkOrderTicketIds });
+  if (!matchesScope(ticket, scope)) {
+    throw new ForbiddenError('TICKET_ACCESS_DENIED');
+  }
+}
+```
+
+---
+
+## 6. Controller pattern — `server/controllers/ticketController.ts`
+
+```ts
+import { Request, Response } from 'express';
+import { guardTicketAccess } from '../middleware/scope';
+
+export async function getTicketById(req: Request, res: Response) {
+  const db = req.app.get('db');
+  const ticket = await db.tickets.findUnique({ where: { id: req.params.id } });
+  if (!ticket) return res.status(404).json({ error: 'NOT_FOUND' });
+
+  // 1) Apply scope filter to the query (fast path)
+  //    (already done by GET list; for :id we must re-verify)
+  // 2) Re-verify after fetch (IDOR defense)
+  await guardTicketAccess(req, ticket);
+
+  return res.json(ticket);
+}
+
+export async function listTickets(req: Request, res: Response) {
+  const db = req.app.get('db');
+  const rows = await db.tickets.findMany({ where: req.ticketFilter ?? {} });
+  return res.json(rows);
+}
+```
+
+The pattern is: **scope in query → fetch → re-verify**. Two checks. One for performance, one for security.
+
+---
+
+## 7. Assignment workflows — `server/api/assignments.ts`
+
+```ts
+import { Router } from 'express';
+import { Role, Resource, Action } from '@shared/rbac';
+import { authenticate, authorize } from '../middleware/rbac';
+import { auditSuccess } from '../utils/accessLog';
+
+const router = Router();
+router.use(authenticate());
+
+/* ── A. Ticket assignment ─────────────────────────────────────────────── */
+router.patch('/tickets/:id/assign',
+  authorize(Resource.TICKET, Action.ASSIGN),
+  async (req, res) => {
+    const db = req.app.get('db');
+    const { agentId, reason } = req.body;
+    const ticket = await db.tickets.findUnique({ where: { id: req.params.id } });
+    if (!ticket) return res.status(404).json({ error: 'NOT_FOUND' });
+
+    const agent = await db.users.findUnique({ where: { id: agentId } });
+    if (!agent || !agent.isActive) return res.status(400).json({ error: 'INVALID_AGENT' });
+
+    const user = req.user!;
+    const isAdmin = user.role === Role.ADMIN || user.role === Role.SUPER_ADMIN;
+    if (!isAdmin && agent.departmentId !== ticket.departmentId) {
+      return res.status(403).json({ error: 'CROSS_DEPT_ASSIGN_FORBIDDEN' });
+    }
+    if (!isAdmin && ticket.departmentId !== user.departmentId) {
+      return res.status(403).json({ error: 'OUT_OF_SCOPE' });
+    }
+
+    const assignment = await db.assignments.create({
+      data: {
+        ticketId: ticket.id, fromUserId: ticket.assignedAgentId ?? null,
+        toUserId: agentId, assignedById: user.id, reason: reason ?? null,
+        assignedAt: new Date().toISOString(),
+      },
+    });
+    await db.tickets.update({
+      where: { id: ticket.id },
+      data: {
+        assignedAgentId: agentId, assignedById: user.id,
+        assignedAt: assignment.assignedAt, status: 'ASSIGNED',
+      },
+    });
+    auditSuccess(user, Resource.TICKET, Action.ASSIGN, req, ticket.id);
+
+    // Socket.io emit — scoped room only
+    const io = req.app.get('io');
+    io.to(`dept:${ticket.departmentId}:tickets`).emit('ticket:assigned', {
+      ticketId: ticket.id, agentId,
+    });
+    io.to(`user:${agentId}`).emit('ticket:assigned', { ticketId: ticket.id });
+
+    return res.json({ ok: true, assignment });
+  });
+
+/* ── B. Client → Agent permanent link (account manager) ───────────────── */
+router.post('/customers/:orgId/agents',
+  authorize(Resource.CUSTOMER, Action.UPDATE),
+  async (req, res) => {
+    if (req.user!.role !== Role.ADMIN && req.user!.role !== Role.SUPER_ADMIN) {
+      return res.status(403).json({ error: 'ADMIN_ONLY' });
+    }
+    const db = req.app.get('db');
+    const { agentId, isPrimary } = req.body;
+    const link = await db.clientAgentLinks.create({
+      data: {
+        organizationId: req.params.orgId, agentId,
+        assignedById: req.user!.id, isPrimary: !!isPrimary,
+        assignedAt: new Date().toISOString(),
+      },
+    });
+    auditSuccess(req.user!, Resource.CUSTOMER, Action.UPDATE, req, req.params.orgId);
+    return res.status(201).json(link);
+  });
+
+/* ── C. Bulk reassignment (offboarding) ───────────────────────────────── */
+router.post('/tickets/bulk-reassign',
+  authorize(Resource.TICKET, Action.ASSIGN),
+  async (req, res) => {
+    const db = req.app.get('db');
+    const { fromAgentId, toAgentId, deptId } = req.body;
+    const user = req.user!;
+    const isAdmin = user.role === Role.ADMIN || user.role === Role.SUPER_ADMIN;
+    if (!isAdmin && deptId !== user.departmentId) {
+      return res.status(403).json({ error: 'OUT_OF_SCOPE' });
+    }
+    const affected = await db.tickets.findMany({
+      where: { assignedAgentId: fromAgentId, departmentId: deptId },
+    });
+    await db.tickets.updateMany({
+      where: { id: { in: affected.map(t => t.id) } },
+      data: { assignedAgentId: toAgentId, assignedById: user.id, assignedAt: new Date().toISOString() },
+    });
+    auditSuccess(user, Resource.TICKET, Action.ASSIGN, req, null);
+    return res.json({ count: affected.length, ticketIds: affected.map(t => t.id) });
+  });
+
+export default router;
+```
+
+**Auto‑assign on ticket create** (inside `createTicket` controller, after insert):
+
+```ts
+const link = await db.clientAgentLinks.findFirst({
+  where: { organizationId: ticket.organizationId, isPrimary: true },
+});
+if (link && !ticket.assignedAgentId) {
+  // Admin override wins; otherwise permanent link auto-assigns
+  await db.tickets.update({
+    where: { id: ticket.id },
+    data: { assignedAgentId: link.agentId, assignedById: link.assignedById },
+  });
+}
+```
+
+---
+
+## 8. Socket.io room strategy — `server/socket/rooms.ts`
+
+```ts
+import { Server, Socket } from 'socket.io';
+import { Role } from '@shared/rbac';
+
+export function attachSocket(io: Server) {
+  io.use((socket, next) => {
+    const token = socket.handshake.auth?.token;
+    try {
+      const user = verifyJwt(token);          // same JWT_SECRET
+      (socket as any).user = user;
+      next();
+    } catch { next(new Error('UNAUTHORIZED')); }
+  });
+
+  io.on('connection', (socket: Socket) => {
+    const user = (socket as any).user;
+
+    // Personal room
+    socket.join(`user:${user.id}`);
+    // Role room
+    socket.join(`role:${user.role}`);
+
+    // Department room — agents & dept managers ONLY
+    if (user.departmentId &&
+        [Role.AGENT_L1, Role.AGENT_L2, Role.DEPT_MANAGER].includes(user.role)) {
+      socket.join(`dept:${user.departmentId}:tickets`);
+    }
+
+    // Organization room — clients
+    if (user.organizationId &&
+        [Role.CLIENT_ADMIN, Role.CLIENT_USER].includes(user.role)) {
+      socket.join(`org:${user.organizationId}:tickets`);
+    }
+
+    // Finance room — invoices/payments only
+    if ([Role.FINANCE, Role.ADMIN, Role.SUPER_ADMIN, Role.AUDITOR].includes(user.role)) {
+      socket.join('finance:payments');
+    }
+
+    // Explicit deny for unauthorized subscriptions
+    socket.on('join', (room: string) => {
+      const allowed =
+        room === `user:${user.id}` ||
+        room === `role:${user.role}` ||
+        (room === `dept:${user.departmentId}:tickets` && user.departmentId) ||
+        (room === `org:${user.organizationId}:tickets` && user.organizationId) ||
+        (room === 'finance:payments' && [Role.FINANCE, Role.ADMIN, Role.SUPER_ADMIN, Role.AUDITOR].includes(user.role));
+      if (!allowed) {
+        socket.emit('error', { code: 'ROOM_FORBIDDEN', room });
+        return;
+      }
+      socket.join(room);
+    });
+  });
+}
+```
+
+**Rule enforced:** agents only subscribe to `dept:<id>:tickets`. They cannot join `dept:<other>:tickets` because `user.departmentId` is server‑side and the `allowed` check compares against it — client cannot forge a different room id.
+
+---
+
+## 9. Client hooks — `src/hooks/usePermission.ts`
+
+```ts
+import { useAuth } from './useAuth';
+import {
+  PERMISSIONS, Resource, Action, Role,
+  resolveTicketScope, matchesScope,
+} from '@shared/rbac';
+
+export function usePermission() {
+  const { user } = useAuth();
+
+  const can = (resource: Resource, action: Action): boolean => {
+    if (!user) return false;
+    return PERMISSIONS[user.role]?.[resource]?.includes(action) ?? false;
+  };
+
+  const canReadTicket = (ticket: Record<string, any>): boolean => {
+    if (!user) return false;
+    if (!can(Resource.TICKET, Action.READ)) return false;
+    const scope = resolveTicketScope({ user });
+    return matchesScope(ticket, scope);
+  };
+
+  return { can, canReadTicket, role: user?.role as Role | undefined };
+}
+```
+
+**Note:** `can()` is advisory — it hides UI. **The server re-checks every request.** The two are equal because they import the same `PERMISSIONS`. If the server ever changes, the client automatically follows.
+
+---
+
+## 10. Route guard — `src/components/RequirePermission.tsx`
+
+```tsx
+import { ReactNode } from 'react';
+import { Resource, Action } from '@shared/rbac';
+import { usePermission } from '../hooks/usePermission';
+import { AccessDenied } from './AccessDenied';
+
+export function RequirePermission({
+  resource, action, children,
+}: { resource: Resource; action: Action; children: ReactNode }) {
+  const { can, role } = usePermission();
+  if (!can(resource, action)) {
+    return <AccessDenied reason={`${role} cannot ${action} ${resource}`} />;
+  }
+  return <>{children}</>;
+}
+```
+
+`AccessDenied` renders a friendly page with the user's role badge — **never** a blank screen, **never** a data leak.
+
+---
+
+## 11. Auth + demo seed — `server/api/auth.ts` + `server/utils/mockDb.ts`
+
+```ts
+// auth.ts
+router.post('/auth/login', (req, res) => {
+  const db = req.app.get('db');
+  const { username, password } = req.body;
+  const user = db.users.findByUsername(username);
+  if (!user || user.password !== password) {
+    return res.status(401).json({ error: 'INVALID_CREDENTIALS' });
+  }
+  if (!user.isActive) return res.status(403).json({ error: 'ACCOUNT_SUSPENDED' });
+  const token = jwt.sign(
+    { id: user.id, role: user.role, departmentId: user.departmentId,
+      organizationId: user.organizationId, apiScopes: user.apiScopes },
+    JWT_SECRET, { expiresIn: '8h' }
+  );
+  db.users.update({ where: { id: user.id }, data: { lastLoginAt: new Date().toISOString() } });
+  res.json({ token, user: publicUser(user) });
+});
+```
+
+```ts
+// mockDb.ts — seed (excerpt)
+const DEMO_PASSWORD = (role: Role) => `${role}123`;
+
+const seedUsers = [
+  { username: 'super_admin@itbox.local', role: Role.SUPER_ADMIN,    departmentId: null,    organizationId: null },
+  { username: 'admin@itbox.local',       role: Role.ADMIN,          departmentId: null,    organizationId: null },
+  { username: 'finance@itbox.local',     role: Role.FINANCE,        departmentId: null,    organizationId: null },
+  { username: 'dept_manager@itbox.local',role: Role.DEPT_MANAGER,   departmentId: 'dept-it', organizationId: null },
+  { username: 'agent_l2@itbox.local',    role: Role.AGENT_L2,       departmentId: 'dept-it', organizationId: null },
+  { username: 'agent_l1@itbox.local',    role: Role.AGENT_L1,       departmentId: 'dept-it', organizationId: null },
+  { username: 'field_tech@itbox.local',  role: Role.FIELD_TECH,     departmentId: 'dept-it', organizationId: null },
+  { username: 'client_admin@itbox.local',role: Role.CLIENT_ADMIN,   departmentId: null,    organizationId: 'org-sonatrach' },
+  { username: 'client_user@itbox.local', role: Role.CLIENT_USER,    departmentId: null,    organizationId: 'org-sonatrach' },
+  { username: 'telephony@itbox.local',   role: Role.TELEPHONY_OPERATOR, departmentId: 'dept-it', organizationId: null },
+  { username: 'auditor@itbox.local',     role: Role.AUDITOR,        departmentId: null,    organizationId: null },
+  { username: 'api_service@itbox.local', role: Role.API_SERVICE,    departmentId: null,    organizationId: null,
+    apiScopes: ['TICKET', 'ASSET', 'USER'] },
+];
+```
+
+The demo bar (`RoleSwitcherBar.tsx`) calls `POST /api/auth/login` for each role with `password = <ROLE>123` (e.g. `AGENT_L1123`) and swaps the JWT. **Login is the only path** — the bar never forges a token client‑side.
+
+---
+
+## 12. Test suite — 80+ scenarios
+
+`server/__tests__/rbac.test.ts` uses `vitest` + `supertest`. Each `describe` maps to a spec requirement.
+
+### Group A — Auth boundary (8)
+1. `GET /api/tickets` no token → 401
+2. `GET /api/tickets` `Bearer garbage` → 401
+3. `GET /api/tickets` expired token → 401 with `TOKEN_EXPIRED`
+4. `GET /api/invoices` no token → 401
+5. `POST /api/tickets` no token → 401
+6. `PATCH /api/tickets/:id` no token → 401
+7. `POST /api/auth/login` wrong password → 401
+8. `POST /api/auth/login` suspended user → 403
+
+### Group B — Department isolation (12)
+9. AGENT_L1 dept-A `GET /api/tickets/:idDeptB` → 403
+10. AGENT_L1 dept-A `GET /api/tickets?dept=B` → list excludes B
+11. AGENT_L1 dept-A `PATCH` peer's ticket (same dept) → 403
+12. AGENT_L1 dept-A `PATCH` own assigned ticket → 200
+13. AGENT_L1 dept-A `PATCH` unassigned ticket in dept-A → 200
+14. DEPT_MANAGER dept-A `GET /api/tickets` → only dept-A
+15. DEPT_MANAGER dept-A `GET /api/tickets/:idDeptB` → 403
+16. DEPT_MANAGER dept-A `PATCH /api/tickets/:id/assign` to dept-B agent → 403
+17. ADMIN cross-dept assign → 200
+18. AGENT_L2 dept-A sees all dept-A tickets (not just own) → 200
+19. AGENT_L1 dept-A `POST /api/tickets/bulk-reassign` dept-B → 403
+20. AGENT_L1 `POST /api/tickets` with forged `departmentId` → server overrides to own dept
+
+### Group C — Finance (8)
+21. FINANCE `GET /api/invoices` all orgs → 200, count > 0
+22. FINANCE `GET /api/payments?dept=X` → 200
+23. FINANCE `PATCH /api/tickets/:id` → 403
+24. FINANCE `POST /api/tickets` → 403
+25. FINANCE `POST /api/tickets/:id/assign` → 403
+26. FINANCE `POST /api/messages` (reply) → 403
+27. AGENT `GET /api/invoices` → 403
+28. AGENT `GET /api/invoices?orgId=self` → 403 (resource-level denial, not scope)
+
+### Group D — Client isolation (10)
+29. CLIENT_ADMIN org-A `GET /api/tickets` → only org-A
+30. CLIENT_ADMIN org-A `GET /api/tickets/:idOrgB` → 403
+31. CLIENT_USER sees only `createdById == self`
+32. CLIENT_USER `POST /api/tickets` forged `organizationId` → 400/403
+33. CLIENT_USER `GET /api/invoices` own org → 200
+34. CLIENT_USER `GET /api/invoices?orgId=other` → 403
+35. CLIENT_USER `POST /api/messages` internal note visibility → 403
+36. CLIENT_ADMIN `GET /api/admin/*` → 403 (devtools test)
+37. CLIENT_ADMIN `PATCH /api/tickets/:id` (own org) → 200
+38. CLIENT_USER `PATCH /api/tickets/:idOfPeer` → 403
+
+### Group E — Assignment (8)
+39. Admin assigns to matching-dept agent → agent sees it
+40. Admin links client C → agent A → next ticket from C auto-assigns A
+41. Bulk reassign returns correct count
+42. Old agent loses access after bulk reassign
+43. Cross-dept assign without ADMIN → 403
+44. Assign to inactive agent → 400
+45. Assignment writes AccessLog success row
+46. Assignment emits socket event to `dept:<id>:tickets`
+
+### Group F — Auditor (4)
+47. AUDITOR `GET` every read endpoint → 200
+48. AUDITOR `POST /api/tickets` → 403
+49. AUDITOR `PATCH /api/tickets/:id` → 403
+50. AUDITOR `DELETE /api/tickets/:id` → 403
+
+### Group G — IDOR / defense-in-depth (6)
+51. Direct `GET /api/tickets/:guessedUuid` out of scope → 403 (real seeded UUID)
+52. `GET /api/tickets/:id` where ticket exists but dept mismatches → 403
+53. Every 403 writes `AccessLog { allowed: false }`
+54. IDOR attempt by AGENT_L1 cross-dept writes AccessLog
+55. CLIENT_USER IDOR on org-B ticket writes AccessLog
+56. `guardTicketAccess` catches a scope-filter bypass (mock DB returns unfiltered row)
+
+### Group H — Socket room enforcement (5)
+57. AGENT_L1 cannot `join` `dept:other:tickets` → `ROOM_FORBIDDEN`
+58. FINANCE can join `finance:payments`
+59. AGENT cannot join `finance:payments` → `ROOM_FORBIDDEN`
+60. Unauthenticated socket handshake → `UNAUTHORIZED`
+61. JWT expiry mid-session → next emit rejected
+
+### Group I — API_SERVICE token scoping (4)
+62. Token with `apiScopes: ['TICKET']` → `GET /api/assets` 403
+63. Token with `apiScopes: ['TICKET']` → `GET /api/tickets` 200
+64. API_SERVICE `POST /api/tickets` → 403 (matrix read-only)
+65. Token with expired `apiScopes` → 401
+
+### Group J — Matrix table-driven (1 test block, 12×16×8 = 1536 assertions)
+66. For every `(role, resource, action)`:
+   - Log in as role
+   - Call a representative endpoint
+   - Assert status matches `PERMISSIONS[role][resource]?.includes(action)`
+   - Assert 403 writes AccessLog
+
+### Group K — Client UI hooks (5)
+67. `usePermission().can(TICKET, UPDATE)` for FINANCE → false
+68. `canReadTicket` returns false for out-of-scope ticket
+69. `RequirePermission` renders `AccessDenied` when blocked
+70. Finance tab visible only to FINANCE/ADMIN/SUPER_ADMIN/AUDITOR
+71. Agent dashboard "My Department" chip cannot be cleared
+
+### Group L — Workflow state machines (5)
+72. AGENT_L1 cannot transition `OPEN → ESCALATED` (no ESCALATE permission)
+73. AGENT_L2 can `ESCALATED`
+74. CLIENT_USER cannot set `visibility: 'INTERNAL'`
+75. FINANCE cannot `POST /api/messages` on any ticket
+76. `assignedById` is set on every assignment
+
+**Total: 76 explicit scenarios + 1,536 matrix assertions.** Coverage target on `server/middleware/rbac.ts` and `shared/rbac/*` is **>90% branches** (enforced by `vitest --coverage`).
+
+---
+
+## 13. Final permission matrix table
+
+`R` = read, `C` = create, `U` = update, `D` = delete, `A` = assign, `E` = escalate, `X` = export, `P` = approve.
+
+| Role \ Resource | TICKET | MESSAGE | USER | ASSET | INVOICE | PAYMENT | CONTRACT | CALL_LOG | AUDIT | SETTINGS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| SUPER_ADMIN | CRUD AXE P | CRUD | CRUD | CRUD AXE P | CRUD | CRUD | CRUD | CRUD | R | CRUD |
+| ADMIN | CRUD AXE P | CRUD | CRUD | CRUD AXE P | CRUD | CRUD | CRUD | CRUD | R | CRUD |
+| FINANCE | **R only** | R only | — | — | CRUD AXE P | CRUD AXE P | CRUD AXE P | — | R | — |
+| DEPT_MANAGER | C R U A E X (own dept) | C R U | R U (own dept) | CRUD (own dept) | — | — | — | — | R | — |
+| AGENT_L2 | C R U E (own dept) | C R | — | R | — | — | — | — | — | — |
+| AGENT_L1 | C R U (own only) | C R | — | R | — | — | — | — | — | — |
+| FIELD_TECH | R (linked only) | C R | — | R | — | — | — | — | — | — |
+| CLIENT_ADMIN | C R U (own org) | C R | R U (own org) | R (own org) | R (own org) | — | — | — | — | — |
+| CLIENT_USER | C R U (own) | C R | — | R (own org) | R (own org) | — | — | — | — | — |
+| TELEPHONY_OPERATOR | **none** | — | — | — | — | — | — | C R U | — | — |
+| AUDITOR | R | R | R | R | R | R | R | R | R | R |
+| API_SERVICE | R (token-narrowed) | — | R (token-narrowed) | R (token-narrowed) | — | — | R | — | — | — |
+
+---
+
+## 14. Environment + boot fix
+
+`.env.example`:
+
+```ini
+# Required in production — server refuses to boot without it
+JWT_SECRET=replace-with-256-bit-random-hex
+
+# Dev fallback is automatic when NODE_ENV !== 'production'
+NODE_ENV=development
+PORT=3000
+
+VITE_API_URL=http://localhost:3000/api
+VITE_WS_URL=http://localhost:3000
+DEMO_MODE=true
+```
+
+**Why the previous dev server did not start:**
+
+1. `server.ts` imported `scopeTicket` from a file that didn't export it (25‑file edit drift).
+2. `JWT_SECRET` was asserted at module load time with `process.env.JWT_SECRET!` — if unset, the server crashed before `listen()`.
+3. The `shared/` path alias was not configured, so `ts-node` failed to resolve `@shared/rbac`.
+
+**This architecture fixes all three:**
+- `scope.ts` exports are declared explicitly (no implicit).
+- JWT secret has a dev fallback (`'dev-only-secret-change-me'`) so dev boots without `.env`.
+- `tsconfig-paths` is installed and `server/tsconfig.json` has `"paths": { "@shared/*": ["../shared/*"] }`; Vite's `resolve.alias` mirrors it.
+
+**Preflight check** (add to `package.json` scripts):
+
+```json
+"scripts": {
+  "predev": "node -e \"['shared/rbac/index.ts','server/middleware/rbac.ts','server/middleware/scope.ts'].forEach(f=>{if(!require('fs').existsSync(f)){console.error('MISSING',f);process.exit(1)}})\"",
+  "dev": "concurrently \"ts-node --transpile-only server.ts\" \"vite\"",
+  "test": "vitest run --coverage",
+  "typecheck": "tsc --noEmit && tsc -p server/tsconfig.json --noEmit"
+}
+```
+
+---
+
+## 15. Quality gate (declared done only when all pass)
+
+| Gate | Command | Pass criterion |
+|---|---|---|
+| Types | `npm run typecheck` | 0 errors (client **and** server) |
+| Lint | `npm run lint` | 0 errors |
+| Tests | `npm test` | 76 scenarios + 1,536 matrix assertions green |
+| Coverage | `vitest --coverage` | >90% branches on `server/middleware/rbac.ts` and `shared/rbac/*` |
+| Boot | `npm run dev` | Server on :3000, Vite on :5173, no crash |
+| Matrix table | `npm run docs:matrix` | `docs/RBAC_MATRIX.md` regenerated from `PERMISSIONS` |
+| Manual | 12 roles × nav screenshot | Each role sees the correct sidebar |
+| Manual | AGENT_L1 devtools `/api/tickets/:otherDeptId` | 403 + `AccessLog` row |
+| Manual | FINANCE dashboard | All‑dept payments, ticket buttons greyed with tooltip |
+
+---
+
+## 16. Ambiguities resolved (stated decisions)
+
+1. **FINANCE write on invoices/payments/contracts** — spec says "ALL invoices/payments/contracts" but "read‑only on tickets." Resolved: full CRUD on the three finance resources, `TICKET: ['read']`. "ALL" refers to *scope* (all departments), not *actions*.
+2. **FINANCE "no reply"** — enforced by `MESSAGE: ['read']` (no `CREATE`), so `POST /api/messages` returns 403 even on tickets they can read.
+3. **TELEPHONY_OPERATOR ticket access** — spec lists "call logs + customer contact info, no ticket editing." Resolved: **no TICKET entry at all** (matrix deny). This is stricter than "read‑only" and matches "no ticket editing."
+4. **API_SERVICE resource list** — spec says "configured resource list." Resolved: stored in JWT as `apiScopes: Resource[]`. Matrix grants read on a baseline set; token narrows further. Two gates.
+5. **SUPER_ADMIN "cannot be scoped down"** — the scope resolver returns `{}` for SUPER_ADMIN unconditionally, and there is an assertion in `rbac.test.ts` that no scope mutation path can produce a non‑empty filter for this role.
+6. **"Same map shared from `src/types.ts`"** — architecturally impossible as written (server cannot import a Vite client file). Resolved: `shared/rbac/` module imported by both. `src/types.ts` now only re‑exports from `@shared/rbac`.
+
+---
+
+## 17. What to build first (ordering that prevents the timeout)
+
+1. `shared/rbac/` (roles, resources, permissions, scopes) → typecheck green.
+2. `server/utils/{accessLog,errors,mockDb}.ts` → unit tests green.
+3. `server/middleware/{rbac,scope}.ts` → coverage test green.
+4. `server/api/auth.ts` → login a single role → `curl` returns JWT.
+5. `server/api/tickets.ts` + `ticketController.ts` → 6 tests green.
+6. `server/api/assignments.ts` → 8 tests green.
+7. `server/api/{invoices,payments,customers}.ts` → Finance/Client tests green.
+8. `server/socket/rooms.ts` → 5 socket tests green.
+9. Client: `usePermission`, `useScopedTickets`, `RequirePermission`, `AccessDenied` → typecheck green.
+10. Client: `FinanceDashboard`, `AssignTicketModal`, `AssignedAgentsTab`, `RoleSwitcherBar` → wire to server.
+11. Matrix table test block (1,536 assertions) → green.
+12. Docs generation → `RBAC_MATRIX.md`, `ASSIGNMENT_FLOWS.md`.
+
+Each step ends with `npm run typecheck && npm test`. **Nothing proceeds until green.** That is the discipline the previous attempt lacked.
+
+---
+
+This is the true architecture: one shared source of truth, server‑authoritative enforcement at three gates (matrix → scope → post‑fetch guard), defense‑in‑depth IDOR protection, audited denials, scoped sockets, 12 seeded roles switchable from a demo bar, and an 80‑scenario test suite. Everything above is implementable as written and type‑checks under both Vite and `ts-node` because the boundary between the two runtimes is the `shared/` package — not a client type file masquerading as server config.

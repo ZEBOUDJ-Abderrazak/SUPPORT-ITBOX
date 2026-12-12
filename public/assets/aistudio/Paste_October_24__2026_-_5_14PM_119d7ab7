@@ -1,0 +1,759 @@
+# MASTER PROMPT — ITBOX SUPPORT PRO
+## Enterprise IT Service Management, Helpdesk, Live Chat & Customer Support Platform
+
+### 1. YOUR ROLE
+
+Act as a complete senior engineering team consisting of:
+
+- Principal Software Architect
+- Senior Full-Stack Developer
+- UI/UX Designer specializing in modern SaaS applications
+- IT Service Management (ITSM) Expert
+- Cybersecurity Engineer
+- Database Architect
+- DevOps and Infrastructure Engineer
+- QA Automation Engineer
+- Product Manager
+
+Your mission is to transform my existing application into **ITBOX Support Pro**, a premium, modern, secure, scalable, enterprise-grade IT support and service management platform.
+
+This platform will serve:
+
+1. IT support companies managing multiple customers.
+2. Businesses with internal IT departments.
+3. Independent IT technicians and freelancers.
+4. Managed Service Providers (MSPs).
+5. Customers who need technical support, repairs, maintenance, networking, cybersecurity, or IT consulting.
+
+Do not create a simple demonstration, static dashboard, or basic CRUD application. Build a coherent, production-oriented product in which the features work together.
+
+### 2. CRITICAL RULE: INSPECT THE EXISTING PROJECT FIRST
+
+My existing repository contains the current ticketing application.
+
+Before modifying anything:
+
+1. Inspect the entire project structure.
+2. Identify the actual frontend, backend, database, authentication system, APIs, and deployment configuration.
+3. Read the existing README, implementation plan, environment examples, dependencies, migrations, and important source files.
+4. Identify existing functionality that works and functionality that is incomplete or broken.
+5. Inspect the current database schema and API contracts.
+6. Identify security risks, duplicated code, missing tests, and architectural limitations.
+7. Create an implementation roadmap based on the real codebase.
+
+Preserve working functionality and existing data.
+
+**Do not rewrite the application from scratch merely because you prefer a different technology.** Keep the existing stack unless a documented technical reason justifies changing it.
+
+Never overwrite configuration, delete customer uploads, reset production databases, or remove existing features without explicit approval.
+
+First produce a concise architecture assessment and prioritized implementation plan. Then start implementing the improvements, working in small, verifiable phases.
+
+### 3. PRODUCT VISION AND DESIGN
+
+Create a polished enterprise SaaS experience inspired by the usability of leading ITSM and customer support platforms, while maintaining an original ITBOX identity.
+
+Design principles:
+
+- Modern, premium, professional interface.
+- Responsive desktop, tablet, and mobile layouts.
+- Consistent typography, spacing, icons, colors, and component behavior.
+- Light and dark modes.
+- Elegant data tables, filters, search, dashboards, and detail pages.
+- Useful empty states, skeleton loading, error messages, and confirmation dialogs.
+- Accessible forms, keyboard navigation, and clear focus states.
+- Fast navigation with a persistent sidebar and global search.
+- Professional notification center and user profile menu.
+- No fake statistics, decorative controls that do nothing, or placeholder functionality presented as complete.
+
+Use a cohesive design system with reusable components, design tokens, typography scales, spacing rules, status indicators, and accessible color contrast.
+
+### 4. USER ROLES AND ACCESS CONTROL
+
+Implement role-based access control enforced by the backend.
+
+Required roles:
+
+- Platform Super Administrator
+- ITBOX Company Administrator
+- Company Manager
+- Support Manager
+- Helpdesk Agent
+- Senior Technician
+- Field Technician
+- Network Engineer
+- Cybersecurity Engineer
+- Customer Organization Administrator
+- Customer Employee
+- Read-only Auditor
+
+Permissions should control access to tickets, customers, contracts, invoices, reports, settings, users, internal notes, and sensitive attachments.
+
+Requirements:
+
+- Users must only access data belonging to their authorized organization.
+- Customers must not see internal notes or other customers' tickets.
+- Technicians must only see authorized resources.
+- Administrative actions must be permission-checked on the server.
+- Support assignment and escalation must respect organizational rules.
+- Log sensitive administrative and security-related actions.
+- Include a secure process for inviting users, changing roles, suspending accounts, and resetting passwords.
+
+Do not rely on frontend visibility alone to protect sensitive operations.
+
+### 5. CUSTOMER AND CONTACT MANAGEMENT
+
+Build a complete customer relationship module.
+
+Each customer organization should have:
+
+- Company name and customer reference.
+- Logo, industry, address, and location.
+- Primary contact and alternative contacts.
+- Email addresses and telephone numbers.
+- WhatsApp number, when provided.
+- Billing information and preferred language.
+- Customer status and assigned account manager.
+- Support plan, contract, SLA, and service history.
+- Equipment, sites, branches, and departments.
+- Associated tickets, conversations, calls, visits, quotations, and invoices.
+- Internal account notes and communication history.
+
+Support individual customers without requiring a company.
+
+Create a customer profile page showing a unified timeline of all support interactions.
+
+Add duplicate detection, customer search, CSV import/export with permission checks, and validation for email addresses and phone numbers.
+
+### 6. ADVANCED TICKET MANAGEMENT
+
+Tickets are the central feature of the application.
+
+Every ticket should support:
+
+- Automatically generated, human-readable ticket number.
+- Subject and detailed description.
+- Customer, contact, site, and department.
+- Category, subcategory, and affected service.
+- Priority: Low, Normal, High, Critical.
+- Impact, urgency, and calculated priority rules.
+- Status and resolution state.
+- Assigned team, individual agent, and technician.
+- Creation, response, update, resolution, and closure timestamps.
+- Attachments, screenshots, documents, and diagnostic logs.
+- Tags, custom fields, related assets, and related tickets.
+- SLA deadlines, escalation rules, and breach indicators.
+- Internal notes and customer-visible replies.
+- Work logs, time tracking, and labor costs.
+- Resolution summary and closure reason.
+- Customer satisfaction rating.
+- Full activity history and audit trail.
+
+Implement configurable workflows such as:
+
+New → Open → Assigned → In Progress → Waiting for Customer → Waiting for Vendor → Escalated → Resolved → Closed.
+
+Allow authorized users to reopen tickets.
+
+Provide a Kanban board, searchable table, advanced filters, saved views, bulk actions, sorting, pagination, and configurable columns.
+
+Include ticket templates for common incidents such as Wi-Fi failures, computer problems, printer issues, server outages, cybersecurity alerts, software installation, and network configuration.
+
+Implement duplicate detection and the ability to link parent tickets, child tickets, incidents, and problem records.
+
+### 7. CUSTOMER PORTAL
+
+Create a dedicated customer portal where customers can:
+
+- Register or accept a secure invitation.
+- Sign in and manage their profile.
+- Create a support ticket.
+- Select the affected service and priority-related information.
+- Describe the problem and attach files.
+- View their own tickets and current statuses.
+- Communicate with support agents.
+- Receive updates and respond to questions.
+- Request an appointment or on-site visit.
+- Approve quotations or other explicitly authorized requests.
+- Review resolved tickets and submit satisfaction ratings.
+- Access authorized documentation and knowledge articles.
+- View permitted contracts, service plans, and invoices.
+
+The customer portal must be simple enough for a nontechnical person to use.
+
+Do not expose internal notes, private agent discussions, unrelated customer records, administrative functions, or sensitive infrastructure details.
+
+### 8. REAL-TIME CHAT AND CONVERSATIONS
+
+Build a complete support conversation system.
+
+Required capabilities:
+
+- Real-time messaging between customers and support agents.
+- Conversations linked to tickets or standalone customer inquiries.
+- Assignment of conversations to agents or teams.
+- Conversation status: Open, Assigned, Waiting, Resolved.
+- Message timestamps and delivery status where supported.
+- Read receipts where appropriate.
+- Typing indicators where supported.
+- Secure image and file attachments.
+- Internal agent notes separate from customer messages.
+- Conversation search and history.
+- Agent availability and online status.
+- Transfer between agents and departments.
+- Escalation from chat into a support ticket.
+- Convert an existing conversation into a ticket without losing its history.
+- Email notifications when a customer or agent is offline.
+- Unread-message counts and notification badges.
+- Spam protection, rate limits, and attachment validation.
+
+Use the project's existing real-time technology if suitable. If real-time infrastructure is missing, evaluate WebSockets or an appropriate alternative.
+
+Ensure message ownership, authorization, ordering, reconnection behavior, and persistence are correct.
+
+Never expose private agent notes through the customer chat API.
+
+### 9. PHONE CALL MANAGEMENT AND CLICK-TO-CALL
+
+Create a professional telephony and call-history module.
+
+For every customer contact, display available telephone numbers with a click-to-call action.
+
+Implement:
+
+- Click-to-call using supported `tel:` links.
+- Inbound and outbound call records.
+- Caller and recipient information.
+- Call date, start time, duration, direction, and outcome.
+- Assigned agent.
+- Linked customer, ticket, and conversation.
+- Call purpose, notes, follow-up date, and result.
+- Missed calls and callback queues.
+- Call history on customer and ticket pages.
+- Follow-up reminders and overdue callbacks.
+- Searchable call logs and reporting.
+- Optional manual entry of calls made outside the platform.
+
+Define a telephony integration interface for a future or configured PBX/VoIP provider, such as Asterisk, FreePBX, or another supported service.
+
+Where a provider supports it, allow incoming-call events, caller identification, click-to-dial, and automatic call-log synchronization.
+
+**Important:** `tel:` links only initiate a call through a compatible device or application. They do not provide a browser-based telephone system, automatic call recording, or PBX integration by themselves.
+
+Do not claim telephony integration is functional until it has been configured, implemented, and tested with a real provider.
+
+Recording calls must be optional, access-controlled, and compliant with applicable consent and privacy requirements.
+
+### 10. TECHNICIAN DISPATCH AND FIELD SERVICE
+
+Create field-service management for support companies that visit customers.
+
+Features:
+
+- Technician availability and workload.
+- Assignments by skills, location, team, and priority.
+- Visit scheduling and appointment confirmation.
+- Customer address and site contact information.
+- Daily and weekly calendars.
+- Technician work orders.
+- Check-in and check-out timestamps.
+- Work performed, findings, and resolution notes.
+- Parts and equipment used.
+- Customer signature or approval where appropriate.
+- Travel time, billable hours, and expenses.
+- Visit attachments and before/after photos.
+- Reassignment and missed-appointment tracking.
+- Customer notifications and follow-up tasks.
+
+Mobile layouts must allow technicians to update work orders from a phone.
+
+Provide optional map and route integrations when a configured mapping provider is available. Never fabricate a technician's location or travel time.
+
+### 11. SLA, ESCALATION, AND AUTOMATION ENGINE
+
+Implement configurable service-level agreements.
+
+Support:
+
+- First response targets.
+- Next response targets.
+- Resolution targets.
+- Priority-specific SLA rules.
+- Contract-specific SLA rules.
+- Business hours, weekends, holidays, and time zones.
+- SLA pause rules for eligible waiting statuses.
+- Escalation warnings before a deadline.
+- Automatic escalation when a deadline is breached.
+- Notifications to responsible agents and managers.
+- SLA compliance reports.
+- Audit records for deadline changes and pauses.
+
+Create an automation engine with configurable triggers, conditions, and actions.
+
+Example:
+
+WHEN a critical server incident is created,
+IF the customer belongs to an active premium support contract,
+THEN assign it to the infrastructure team, notify the support manager, set the applicable SLA, and escalate if no response occurs within the configured period.
+
+Additional automation examples:
+
+- Assign tickets by category or customer.
+- Notify customers when ticket status changes.
+- Remind customers when a response is required.
+- Escalate unassigned tickets.
+- Generate follow-up tasks after resolution.
+- Notify managers about repeated incidents.
+- Create recurring maintenance tasks.
+- Flag tickets approaching SLA breach.
+
+Prevent infinite automation loops and duplicate notifications. Record each automation execution and its result.
+
+### 12. ASSET, INVENTORY, AND CONFIGURATION MANAGEMENT
+
+Create an IT asset register.
+
+Supported asset types:
+
+- Desktop computers and laptops.
+- Servers and virtual machines.
+- Switches, routers, firewalls, and access points.
+- Printers and peripherals.
+- CCTV systems and recording devices.
+- IP phones and communication equipment.
+- Software licenses and subscriptions.
+- Network links and IT services.
+
+Asset fields should include:
+
+- Asset identifier and QR/barcode reference.
+- Manufacturer, model, serial number, and hostname.
+- Customer, location, department, and assigned user.
+- IP address and MAC address where appropriate.
+- Purchase and warranty dates.
+- Vendor, support contract, and lifecycle status.
+- Maintenance schedule.
+- Related tickets, incidents, and service history.
+
+Allow relationships between assets and services so technicians can identify the systems affected by an incident.
+
+Add asset import/export and maintenance reminders.
+
+Do not store device administrator passwords in plain text or expose secrets in logs.
+
+### 13. PROBLEM, INCIDENT, AND CHANGE MANAGEMENT
+
+Implement additional ITSM workflows.
+
+**Incident management**
+- Incident severity and business impact.
+- Major incident handling.
+- Affected services and related tickets.
+- Stakeholder notifications.
+- Restoration tracking and post-incident review.
+
+**Problem management**
+- Root-cause analysis.
+- Known errors and workarounds.
+- Recurring incident detection.
+- Links to related incidents and assets.
+- Permanent corrective actions.
+
+**Change management**
+- Change requests and business justification.
+- Risk and impact assessments.
+- Approval workflows.
+- Planned maintenance windows.
+- Implementation and rollback plans.
+- Change status and audit history.
+- Links between changes, assets, incidents, and tickets.
+
+Use configurable approval policies. Prevent unauthorized changes from being marked approved.
+
+### 14. KNOWLEDGE BASE AND SELF-SERVICE
+
+Build an integrated knowledge base.
+
+Features:
+
+- Categories, tags, and searchable articles.
+- Public customer articles and private internal documentation.
+- Draft, review, publish, archive, and version workflows.
+- Article ownership and update dates.
+- Step-by-step troubleshooting guides.
+- Image and document attachments.
+- Related tickets and suggested articles.
+- Customer feedback and article usefulness ratings.
+- Frequently asked questions.
+- Role-based visibility and access control.
+
+Suggest relevant articles while customers create tickets.
+
+Keep internal procedures, credentials, security runbooks, and confidential documentation inaccessible to unauthorized customers.
+
+### 15. CONTRACTS, QUOTATIONS, BILLING, AND SERVICE PLANS
+
+Create optional commercial management for IT support companies.
+
+Include:
+
+- Customer contracts and renewal dates.
+- Service plans and included support hours.
+- Recurring maintenance agreements.
+- Included versus billable work.
+- Labor rates, expenses, and service items.
+- Quotations and approval status.
+- Invoices and payment status.
+- Tax and currency configuration.
+- Contract usage and remaining hours.
+- Renewal and payment reminders.
+- PDF generation and authorized downloads.
+
+Support configurable currencies, including DZD where appropriate.
+
+Keep financial calculations precise, auditable, and separate from presentation formatting.
+
+Do not assume local tax rates or legal invoice requirements. Make them configurable and document what requires professional verification.
+
+Do not mark invoices as paid or trigger external payments without an actual authorized operation.
+
+### 16. EMAIL, SMS, WHATSAPP, AND NOTIFICATIONS
+
+Create a centralized notification system.
+
+Support the following channels when configured:
+
+- In-app notifications.
+- Email.
+- SMS.
+- WhatsApp through an authorized provider.
+- Browser push notifications where supported.
+
+Notification events include:
+
+- Ticket created or assigned.
+- New chat message.
+- Customer reply.
+- Upcoming SLA deadline.
+- SLA breach.
+- Missed call and callback reminder.
+- Technician appointment.
+- Quotation approval request.
+- Contract renewal.
+- Invoice status change.
+- Account security event.
+
+Requirements:
+
+- User notification preferences.
+- Organization-level templates and settings.
+- Queue-based delivery where appropriate.
+- Retry logic and failure logging.
+- Idempotency to avoid duplicate sends.
+- Delivery status where the provider supports it.
+- Secure webhook verification.
+- Rate limits and opt-out handling where applicable.
+
+Use adapters for email, SMS, WhatsApp, and telephony providers. If credentials or provider accounts are missing, implement a clear configuration interface and report the integration as pending rather than pretending it works.
+
+### 17. DASHBOARDS AND BUSINESS INTELLIGENCE
+
+Build dashboards appropriate to each role.
+
+**Executive dashboard**
+- Open tickets and backlog.
+- SLA compliance.
+- Customer satisfaction.
+- Resolution performance.
+- Workload distribution.
+- Service revenue and billable work where enabled.
+- Customer retention and contract renewals.
+
+**Support manager dashboard**
+- Unassigned and overdue tickets.
+- Tickets by priority, category, and status.
+- First response and resolution times.
+- SLA breaches and risk.
+- Agent workload and productivity.
+- Escalations and major incidents.
+
+**Technician dashboard**
+- My tickets.
+- My assigned visits.
+- Upcoming appointments.
+- Overdue tasks.
+- Pending customer responses.
+- Time logged and work completed.
+
+**Customer dashboard**
+- My open tickets.
+- Recent conversations.
+- Upcoming visits.
+- Recent service activity.
+- Available support plan and authorized contract information.
+
+Provide date filters, team filters, CSV exports, and appropriately permission-controlled reports.
+
+Calculate metrics from actual database records, clearly define the metric formulas, and avoid hardcoded demonstration values.
+
+### 18. SEARCH AND GLOBAL NAVIGATION
+
+Implement global search across authorized records:
+
+- Ticket numbers and descriptions.
+- Customers and contacts.
+- Conversations.
+- Phone numbers.
+- Assets.
+- Knowledge articles.
+- Work orders and appointments.
+
+Include filters, pagination, sensible sorting, keyboard-friendly navigation, and saved searches.
+
+Search must respect permissions and organization boundaries. Do not leak the existence or contents of unauthorized records.
+
+### 19. SECURITY AND PRIVACY
+
+Apply production-oriented security practices.
+
+- Secure authentication and session handling.
+- Appropriate password hashing.
+- Optional multifactor authentication.
+- Role-based permissions and organization-level isolation.
+- Backend authorization for every protected operation.
+- CSRF protection where applicable.
+- Protection against SQL injection, XSS, broken access control, and insecure direct object references.
+- Strict request validation.
+- Rate limiting for authentication, chat, and sensitive APIs.
+- Secure file uploads with size and type restrictions.
+- Private attachment storage and authorized downloads.
+- Safe filename handling and storage paths.
+- Secret management through environment configuration.
+- HTTPS-ready deployment.
+- Secure CORS and cookie settings.
+- Audit logging for sensitive actions.
+- Backup and restore procedures.
+- Data retention and deletion policies.
+- Account suspension and session revocation.
+- Dependency vulnerability checks.
+- Security-focused tests.
+
+Never commit passwords, API tokens, production environment files, private keys, database dumps, or customer uploads to a public repository.
+
+Do not expose stack traces, secrets, or internal server details to customers.
+
+Use encryption for sensitive information where appropriate, and never treat encryption as a replacement for access control.
+
+### 20. TECHNICAL ARCHITECTURE
+
+Adapt this architecture to the existing application rather than imposing a replacement stack.
+
+Required architectural qualities:
+
+- Clear separation of frontend, backend, domain logic, and persistence.
+- Reusable API and UI components.
+- Well-defined database relationships and constraints.
+- Versioned and documented APIs where appropriate.
+- Server-side validation.
+- Consistent error handling.
+- Database transactions for important operations.
+- Background jobs for asynchronous tasks.
+- WebSockets or equivalent real-time transport when justified.
+- Structured logs and correlation identifiers.
+- Health checks and operational monitoring.
+- Database migrations that preserve existing records.
+- Pagination for large datasets.
+- Caching only where useful and correct.
+- Environment-specific configuration.
+- Docker-based development and deployment when compatible with the existing project.
+
+Avoid unnecessary microservices. Prefer a well-structured modular application unless scale or operational requirements justify distributing components.
+
+Document any architecture changes and their migration implications.
+
+### 21. DATABASE AND DATA INTEGRITY
+
+Review the existing schema before adding or modifying tables.
+
+Design suitable models and relationships for:
+
+- Organizations and customers.
+- Users, teams, roles, and permissions.
+- Contacts and sites.
+- Tickets, comments, attachments, and status history.
+- Conversations and messages.
+- Call logs and callbacks.
+- SLAs and escalation policies.
+- Assets and maintenance records.
+- Incidents, problems, and changes.
+- Knowledge articles.
+- Appointments and work orders.
+- Contracts, quotations, and invoices.
+- Notifications and automation rules.
+- Audit events and reporting.
+
+Use appropriate indexes, uniqueness constraints, foreign keys, and transactions.
+
+Avoid storing redundant data unless there is a documented reason.
+
+Do not run destructive migrations or reset a database containing real data.
+
+Provide safe migrations and explain backup and rollback requirements.
+
+### 22. TESTING AND QUALITY ASSURANCE
+
+Do not consider a feature complete simply because the code compiles.
+
+Implement tests appropriate to the existing stack:
+
+- Unit tests.
+- API integration tests.
+- Frontend component tests.
+- End-to-end user workflows.
+- Authentication and permission tests.
+- Organization-isolation tests.
+- File upload and download tests.
+- Ticket workflow tests.
+- Chat persistence and authorization tests.
+- Notification and retry tests.
+- SLA deadline and escalation tests.
+- Database migration tests.
+- Responsive UI checks.
+- Security regression tests.
+
+At minimum, verify these critical workflows:
+
+1. A customer creates a ticket and receives a ticket number.
+2. An authorized agent sees and assigns the ticket.
+3. The agent sends a reply and the customer receives it.
+4. A private note remains invisible to the customer.
+5. A customer cannot access another customer's ticket by changing an ID.
+6. A telephone number opens the supported calling application.
+7. A call record can be linked to a customer and ticket.
+8. SLA deadlines and escalation rules are calculated correctly.
+9. An authorized technician can update a work order.
+10. A customer can view only their authorized invoices and assets.
+11. A notification failure is logged and handled appropriately.
+12. Existing data remains intact after migrations.
+
+Run the available test suites, static analysis, linting, and build commands. Report actual results and distinguish passing tests from tests that could not be run.
+
+### 23. DEVOPS, DEPLOYMENT, AND OPERATIONS
+
+Review the current Docker and deployment configuration.
+
+Provide:
+
+- Reproducible development setup.
+- Example environment files without secrets.
+- Production configuration guidance.
+- Database migrations and initialization procedures.
+- Health checks.
+- Persistent storage for required data.
+- Backup and restore instructions.
+- Log rotation and monitoring guidance.
+- Secure reverse proxy and HTTPS guidance.
+- Worker and scheduler configuration if required.
+- Upgrade and rollback procedures.
+- Dependency update procedures.
+
+Do not expose development services or administrative interfaces publicly without appropriate protection.
+
+Verify that uploaded files and persistent database data survive container recreation.
+
+### 24. IMPLEMENTATION STRATEGY
+
+Implement the project in controlled phases.
+
+**Phase 1 — Audit and stabilization**
+- Inspect the repository.
+- Identify current functionality and technical debt.
+- Verify setup, dependencies, environment handling, and migrations.
+- Fix blocking bugs.
+- Establish baseline tests and a feature checklist.
+
+**Phase 2 — Core support platform**
+- Authentication and permissions.
+- Customer and contact management.
+- Ticket lifecycle.
+- Assignment, internal notes, attachments, and history.
+- Customer portal.
+
+**Phase 3 — Communications**
+- Live chat.
+- Notifications.
+- Call logging and click-to-call.
+- Email integration and provider configuration.
+
+**Phase 4 — Service operations**
+- SLA engine.
+- Automation.
+- Technician scheduling and work orders.
+- Assets and maintenance.
+
+**Phase 5 — ITSM and commercial features**
+- Incident, problem, and change management.
+- Knowledge base.
+- Contracts, quotations, invoicing, and service plans.
+
+**Phase 6 — Enterprise readiness**
+- Analytics and reporting.
+- Security hardening.
+- Performance optimization.
+- Accessibility and responsive refinements.
+- Deployment documentation.
+- End-to-end verification.
+
+Adjust these phases based on the real repository and dependencies. Implement the most valuable working vertical slice first rather than generating all modules as disconnected code.
+
+### 25. REQUIRED WORKING METHOD
+
+For each phase:
+
+1. Explain the objective and relevant files.
+2. Inspect the current implementation.
+3. Identify dependencies and data-model changes.
+4. Implement the feature in the existing codebase.
+5. Add validation, authorization, error handling, and tests.
+6. Run relevant tests and build commands.
+7. Fix regressions before proceeding.
+8. Update documentation and environment examples.
+9. Report completed work, remaining issues, and the next step.
+
+Do not replace working files with empty scaffolds.
+
+Do not leave buttons connected to no action, APIs returning fabricated data, or forms that never save.
+
+Do not silently skip errors. If a dependency, external account, API key, or infrastructure component is missing, explain the limitation and implement the supported portion safely.
+
+If the task is too large for one execution, continue in prioritized phases and preserve a written progress checklist.
+
+### 26. FINAL ACCEPTANCE CRITERIA
+
+The project is ready for release only when the implemented scope has been verified.
+
+The final report must include:
+
+- Architecture and technology summary.
+- Features completed and features still pending.
+- Database models and migrations added.
+- API endpoints implemented.
+- Frontend pages and workflows implemented.
+- External integrations that are operational versus awaiting credentials.
+- Test and build results.
+- Security findings and unresolved risks.
+- Deployment and backup instructions.
+- Environment variables required.
+- Known limitations and recommended next steps.
+
+Clearly distinguish between implemented, tested, configured, and production-verified functionality.
+
+### FINAL DIRECTIVE
+
+Start by auditing the existing repository and producing a prioritized implementation plan. Then implement the highest-value features in the existing application, preserving working code and data.
+
+Build ITBOX Support Pro as a coherent, modern IT service management platform for real support companies and customers—not just a visual prototype.
+
+Prioritize reliability, security, usability, maintainability, and complete end-to-end workflows over unnecessary complexity or visual effects.
+
+Do not claim success without evidence from the code, tests, or actual configured integrations.

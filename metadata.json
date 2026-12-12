@@ -1,0 +1,9 @@
+{
+  "name": "ITBOX Support Pro",
+  "description": "Enterprise IT Service Management, Helpdesk, Live Chat, Telephony, Dispatch & Customer Support Platform.",
+  "requestFeedback": false,
+  "userFacing": true,
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
